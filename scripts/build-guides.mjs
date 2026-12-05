@@ -97,7 +97,7 @@ const cta = (h, p, label = 'Open Uplift') => `
       <h2>${h}</h2>
       <p>${p}</p>
       <a class="btn" href="${APP}">${label}</a>
-      <p class="small" style="margin:14px 0 0">Free. Works on iPhone and Android, no app store and no account. Your data stays on your phone.</p>
+      <p class="small" style="margin:14px 0 0">Free. Works on iPhone and Android, no app store and no account needed. Your data stays on your phone unless you turn on Online backup.</p>
     </section>`;
 
 // ---------- exercises ----------
@@ -319,8 +319,8 @@ ${cta('A plate calculator mid-workout', 'Uplift has this built in: from any barb
 
 // ---------- Strong comparison ----------
 const strongAlt = () => page({
-  path: '/strong-alternative/', title: 'A free Strong app alternative with no account and no limits | Uplift',
-  desc: 'Looking for a Strong alternative? Uplift is a free workout tracker with unlimited templates, no account and no subscription. Bring your Strong history with you.',
+  path: '/strong-alternative/', title: 'A free Strong app alternative with no account needed and no limits | Uplift',
+  desc: 'Looking for a Strong alternative? Uplift is a free workout tracker with unlimited templates, no account needed and no subscription. Bring your Strong history with you.',
   crumbs: [['Strong alternative', '/strong-alternative/']],
   body: `    <div class="eyebrow">Strong alternative</div>
     <h1>A free Strong alternative, with nothing to sign up for</h1>
@@ -332,8 +332,8 @@ const strongAlt = () => page({
         <tr><td>Price</td><td>Free</td><td>Free</td><td>$4.99 a month or $29.99 a year (US)</td></tr>
         <tr><td>Saved routines / templates</td><td>Unlimited, plus 14 ready-made</td><td>3 custom routines</td><td>Unlimited</td></tr>
         <tr><td>Workout history</td><td>Unlimited</td><td>Unlimited</td><td>Unlimited</td></tr>
-        <tr><td>Account</td><td>None: there isn’t one</td><td colspan="2">Free Strong account</td></tr>
-        <tr><td>Where your data lives</td><td>Only on your phone</td><td colspan="2">Synced through your Strong account</td></tr>
+        <tr><td>Account</td><td>Not needed</td><td colspan="2">Free Strong account</td></tr>
+        <tr><td>Where your data lives</td><td>On your phone (online backup optional)</td><td colspan="2">Synced through your Strong account</td></tr>
         <tr><td>How you get it</td><td>From the browser, installs to your Home Screen</td><td colspan="2">App Store and Google Play</td></tr>
         <tr><td>Apple Watch app</td><td>No</td><td colspan="2">Yes</td></tr>
       </tbody>
@@ -342,9 +342,9 @@ const strongAlt = () => page({
     <h2>What feels the same</h2>
     <ul class="list"><li>A set table with last time’s numbers already filled in. Type over them and tick each set.</li><li>A rest timer that starts on its own, plus supersets, warm-up and drop sets, and RPE.</li><li>Personal bests, an estimated one-rep max for every lift, and charts over time.</li><li>A plate calculator and templates you can start in one tap.</li></ul>
     <h2>What’s different</h2>
-    <ul class="list"><li><b>No account and no server.</b> Nothing is uploaded, so there’s nothing to sign in to, and nothing to leak. Backups are files you keep yourself, and you can lock them with a passphrase.</li><li><b>More than lifting.</b> Yoga poses and breathing, runs, rides and classes, and a weight trend against a target, all in one log.</li><li><b>Form cues and drawings</b> for every built-in lift, one tap away mid-set.</li><li><b>Several people on one phone,</b> each with their own history.</li></ul>
+    <ul class="list"><li><b>No account needed.</b> Your data stays on your phone, and nothing is uploaded unless you turn on Online backup. Prefer to keep it all yourself? Save backup files and lock them with a passphrase.</li><li><b>More than lifting.</b> Yoga poses and breathing, runs, rides and classes, and a weight trend against a target, all in one log.</li><li><b>Form cues and drawings</b> for every built-in lift, one tap away mid-set.</li><li><b>Several people on one phone,</b> each with their own history.</li></ul>
     <h2>Where Strong is the better pick</h2>
-    <p>If you want an Apple Watch app, or your workouts synced across a phone and a tablet, Strong does that and Uplift doesn’t. Uplift keeps your data on one phone on purpose. To move to a new phone, you save a backup file and open it there.</p>
+    <p>If you want an Apple Watch app, or your workouts synced across a phone and a tablet, Strong does that and Uplift doesn’t. Uplift keeps your data on one phone on purpose. To move to a new phone, sign in to Online backup there, or save a backup file and open it.</p>
     <h2>Bring your Strong history</h2>
     <p>You don’t have to start again. Export a CSV from Strong’s settings and import it in Uplift: every workout, set, warm-up and cardio session comes across, and each workout name becomes a template. <a href="/strong/">Step-by-step guide</a>.</p>
 ${cta('Try Uplift now', 'Open it in your phone’s browser and log a workout in under a minute. Nothing to download from a store and nothing to sign up for.')}`,
