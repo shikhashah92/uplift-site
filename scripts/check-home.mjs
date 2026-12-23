@@ -5,12 +5,17 @@ const root = join(import.meta.dirname, '..'), read = (f) => readFileSync(join(ro
 const html = read('index.html'), js = read('assets/home.js'), css = read('assets/home.css'), bad = [];
 const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
 const exists = (u) => { const p = join(root, u.replace(/[?#].*$/, '')); return existsSync(p) && (!statSync(p).isDirectory() || existsSync(join(p, 'index.html'))); };
-for (const [, attr, , url] of html.matchAll(/\s(href|src|srcset|poster)\s*=\s*(["'])(.+?)\2/g)) {
-  if (url.startsWith('#')) { if (!ids.has(url.slice(1))) bad.push(`no such section: ${url}`); }
-  else if (/^https?:/.test(url)) { if (attr !== 'href') bad.push(`third-party asset: ${url}`); }
-  else if (!url.startsWith('mailto:') && !exists(url)) bad.push(`missing: ${url}`);
+// Tag by tag, so quote style, attribute order and line breaks don't matter. A browser drops line breaks inside a URL, so this does too.
+for (const [, tag, attrs] of html.matchAll(/<([a-z][\w-]*)((?:"[^"]*"|'[^']*'|[^>"'])*)>/gi)) {
+  const at = Object.fromEntries([...attrs.matchAll(/([\w-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)].map((m) => [m[1].toLowerCase(), (m[2] ?? m[3]).replace(/[\r\n\t]/g, '').trim()]));
+  const loads = tag.toLowerCase() === 'link' && /stylesheet|preload|icon|manifest/i.test(at.rel);
+  for (const attr of ['href', 'src', 'srcset', 'poster']) {
+    const url = at[attr]; if (!url) continue;
+    if (url.startsWith('#')) { if (!ids.has(url.slice(1))) bad.push(`no such section: ${url}`); }
+    else if (/^(https?:)?\/\//i.test(url)) { if (attr !== 'href' || loads) bad.push(`third-party asset: ${url}`); }
+    else if (!/^(mailto|data):/i.test(url) && !exists(url)) bad.push(`missing: ${url}`);
+  }
 }
-for (const [, url] of html.matchAll(/<link rel=["'](?:stylesheet|preload|icon)[^>]*href=["'](https?:[^"']+)["']/g)) bad.push(`third-party asset: ${url}`);
 for (const [, id] of js.matchAll(/\$\('([\w-]+)'\)/g)) if (!ids.has(id)) bad.push(`home.js wants #${id}`);
 for (const [, slug] of js.matchAll(/\['[\w-]+', '([\w-]+)', '[^']+'\]/g)) if (!exists(`exercises/${slug}/`)) bad.push(`no guide: ${slug}`);
 if (/url\(["']?https?:/.test(css) || /fetch\(['"`]https?:/.test(js)) bad.push('css or js reaches another site');
