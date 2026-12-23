@@ -19,6 +19,7 @@
   let audio = null;
   function clank(pitch = 1, loud = 0.12) {
     if (!audio) return;
+    if (audio.state !== 'running') audio.resume().catch(() => {}); // iOS stops it after a call or a trip to another app
     const t = audio.currentTime;
     [523, 1327, 2217, 3581].forEach((f, i) => {
       const o = audio.createOscillator(), g = audio.createGain();
@@ -28,9 +29,11 @@
     });
   }
   const clankFor = (kg) => clank(1.9 - Math.sqrt(kg) * 0.26);
+  // An iPhone on silent mutes web audio unless the page says it is playback. That pauses other music, so only while on.
+  const session = (type) => { if (navigator.audioSession) navigator.audioSession.type = type; };
   $('noise').onclick = () => {
     const on = $('noise').getAttribute('aria-pressed') !== 'true';
-    if (on) { audio = new (window.AudioContext || window.webkitAudioContext)(); clank(1); } else { audio.close(); audio = null; }
+    if (on) { session('playback'); audio = new (window.AudioContext || window.webkitAudioContext)(); clank(1); } else { audio.close(); audio = null; session('auto'); }
     $('noise').setAttribute('aria-pressed', on); $('noise').textContent = `Gym noise: ${on ? 'on' : 'off'}`;
   };
 
