@@ -9,7 +9,7 @@
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://getuplift.pro/" />
   <meta property="og:title" content="Uplift: a private training log for your phone" />
-  <meta property="og:description" content="Lifts, yoga, runs and your progress. No account needed, and your data stays on your phone." />
+  <meta property="og:description" content="Lifts, yoga, runs and your progress. No account needed, and your data stays on your phone unless you turn on Online backup." />
   <meta property="og:image" content="https://getuplift.pro/assets/og.png" />
   <meta property="og:image:type" content="image/png" />
   <meta property="og:image:width" content="1200" />
@@ -32,445 +32,343 @@
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <link rel="preload" href="assets/Archivo-latin.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="preload" href="assets/screens/home.jpg" as="image" media="(prefers-color-scheme: light)" />
-  <link rel="preload" href="assets/screens/home-dark.jpg" as="image" media="(prefers-color-scheme: dark)" />
-  <style>
-    /* Self-hosted font, no third-party requests: this page tracks nothing, like the app. */
-    @font-face { font-family: "Archivo"; font-weight: 100 900; font-display: swap; src: url(assets/Archivo-latin.woff2) format("woff2"); }
-    :root {
-      --mint: #16E29A; --mint-text: #087F56; --mint-50: #E8FCF4; --mint-100: #C6F7E3;
-      --ink: #1D2125; --muted: #6B7278; --line: #EEEEEB; --subtle: #F7F7F5; --bg: #FFFFFF; --card: #FFFFFF;
-      --ease: cubic-bezier(.2, .8, .2, 1);
-    }
-    @media (prefers-color-scheme: dark) {
-      :root { --mint-text: #16E29A; --mint-50: #15372B; --mint-100: #1C4A39; --ink: #F7F7F5; --muted: #9AA0A6; --line: #3A4046; --subtle: #262B30; --bg: #1D2125; --card: #262B30; }
-      .mark-light { display: none; } .mark-dark { display: inline-block !important; }
-      .dark { background: #121518 !important; }
-      /* The screenshots switch to the app's dark theme, so the iPhone's status bar and home indicator go light too. */
-      html .screen { background: #1D2125; } html .status { color: #F7F7F5; } html .home-bar { background: #F7F7F5; } /* html: beats the frame styles further down */
-    }
-    * { box-sizing: border-box; }
-    html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
-    body { margin: 0; background: var(--bg); color: var(--ink); font: 400 17px/1.55 "Archivo", system-ui, -apple-system, sans-serif; font-variant-numeric: tabular-nums; overflow-x: hidden; }
-    a { color: var(--mint-text); }
-    img { display: block; max-width: 100%; }
-    .wrap { max-width: 1160px; margin: 0 auto; padding: 0 20px; }
-    h1, h2, h3 { margin: 0; letter-spacing: -0.02em; line-height: 1.1; }
-    h1 { font-weight: 800; font-size: clamp(44px, 7.4vw, 72px); letter-spacing: -0.04em; line-height: 1.02; }
-    h2 { font-weight: 800; font-size: clamp(30px, 4.6vw, 44px); letter-spacing: -0.03em; }
-    h3 { font-weight: 700; font-size: 20px; }
-    p { margin: 0; }
-    .muted { color: var(--muted); }
-    .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--mint-text); margin-bottom: 14px; }
-    .eyebrow::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 0 4px color-mix(in srgb, var(--mint) 25%, transparent); }
-
-    /* Buttons: mint pill with graphite text (never white on mint); outline secondary. */
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 54px; padding: 0 28px; border-radius: 999px; font: 600 16px/1 "Archivo", sans-serif; text-decoration: none; transition: transform .2s var(--ease), background .2s, box-shadow .2s; }
-    .btn:active { transform: scale(.97); }
-    .btn-primary { background: var(--mint); color: #1D2125; box-shadow: 0 8px 24px -8px color-mix(in srgb, var(--mint) 70%, transparent); }
-    .btn-primary:hover { background: #10C585; transform: translateY(-1px); }
-    .btn-primary svg { transition: transform .2s var(--ease); }
-    .btn-primary:hover svg { transform: translateX(3px); }
-    .btn-outline { border: 1.5px solid var(--ink); color: var(--ink); }
-    .btn-outline:hover { background: var(--subtle); }
-    :focus-visible { outline: 3px solid var(--mint); outline-offset: 3px; border-radius: 10px; }
-
-    /* Header: gains a hairline once you scroll */
-    header { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: saturate(1.6) blur(14px); -webkit-backdrop-filter: saturate(1.6) blur(14px); border-bottom: 1px solid transparent; transition: border-color .3s; }
-    header.scrolled { border-bottom-color: var(--line); }
-    header .wrap { display: flex; align-items: center; justify-content: space-between; height: 68px; }
-    .logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); font-weight: 800; font-size: 26px; letter-spacing: -0.035em; }
-    .logo img { width: 38px; height: 38px; }
-    .logo em { font-style: normal; color: var(--mint-text); }
-    header .btn { min-height: 42px; padding: 0 18px; font-size: 15px; box-shadow: none; }
-
-    /* iPhone 17 / 18 Pro: 402 × 874 pt, thin titanium edge, Dynamic Island, home indicator, side buttons.
-       The screenshots are the real app (402 × 820 below the status bar), with a made-up demo person. */
-    .phone { --w: 300px; position: relative; width: var(--w); aspect-ratio: 402 / 874; padding: calc(var(--w) * .017); border-radius: calc(var(--w) * .18); flex: 0 0 auto;
-      background: linear-gradient(145deg, #6a7078, #2b3035 22%, #1b1e21 60%, #444a51);
-      box-shadow: 0 0 0 1px #0c0e10, inset 0 0 0 1.5px rgba(255,255,255,.2), 0 50px 80px -30px rgba(29,33,37,.5), 0 20px 40px -24px rgba(29,33,37,.35); }
-    .phone .b { position: absolute; width: 3px; border-radius: 2px; background: linear-gradient(90deg, #262a2e, #5f656c); }
-    .phone .b1 { left: -3px; top: 17%; height: 5%; } .phone .b2 { left: -3px; top: 25%; height: 8.5%; } .phone .b3 { left: -3px; top: 36%; height: 8.5%; } .phone .b4 { right: -3px; top: 27%; height: 13%; }
-    .screen { position: relative; height: 100%; border-radius: calc(var(--w) * .163); overflow: hidden; background: #F7F7F5; box-shadow: 0 0 0 2px #000; }
-    .screen img { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: auto; aspect-ratio: 402 / 820; }
-    .island { position: absolute; z-index: 2; top: calc(var(--w) * .036); left: 50%; transform: translateX(-50%); width: 34%; height: calc(var(--w) * .092); border-radius: 99px; background: #000; }
-    .status { position: absolute; z-index: 2; top: calc(var(--w) * .05); left: 0; right: 0; padding: 0 9% 0 11%; display: flex; justify-content: space-between; align-items: center; color: #1D2125; font: 600 calc(var(--w) * .05)/1 -apple-system, "SF Pro Text", system-ui, sans-serif; }
-    .status svg { height: calc(var(--w) * .036); width: auto; margin-left: 4px; }
-    .home-bar { position: absolute; z-index: 2; bottom: calc(var(--w) * .024); left: 50%; transform: translateX(-50%); width: 36%; height: calc(var(--w) * .016); border-radius: 3px; background: #1D2125; }
-
-    /* Hero */
-    .hero { position: relative; padding: 40px 0 88px; overflow: hidden; }
-    .hero .wrap { display: grid; grid-template-columns: 1.05fr .95fr; gap: 40px; align-items: center; }
-    .hero p.lead { font-size: clamp(18px, 2.2vw, 21px); color: var(--muted); margin: 22px 0 34px; max-width: 32em; }
-    .hero .ctas { display: flex; flex-wrap: wrap; gap: 12px; }
-    .platforms { margin-top: 14px; font-size: 15px; font-weight: 600; }
-    .trust { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 30px; font-size: 14px; color: var(--muted); }
-    .trust span::before { content: "✓"; color: var(--mint-text); font-weight: 800; margin-right: 6px; }
-    .stage { position: relative; justify-self: center; perspective: 1400px; }
-    .glow { position: absolute; inset: -18% -30%; z-index: -1; background: radial-gradient(closest-side, color-mix(in srgb, var(--mint) 55%, transparent), transparent 70%); filter: blur(30px); opacity: .55; animation: drift 12s ease-in-out infinite alternate; }
-    .stage .phone { --w: 310px; will-change: transform; }
-    .float { animation: float 6s ease-in-out infinite; }
-    @keyframes float { 50% { transform: translateY(-10px); } }
-    @keyframes drift { from { transform: translate(-4%, -2%) scale(1); } to { transform: translate(5%, 4%) scale(1.12); } }
-    /* Entrance on load */
-    .rise { opacity: .35; transform: translateY(16px); animation: rise .55s var(--ease) forwards; animation-delay: calc(var(--d, 0s) * .6); } /* readable from the first frame */
-    @keyframes rise { to { opacity: 1; transform: none; } }
-    .pop { opacity: 0; transform: translateY(60px) rotateX(18deg) scale(.94); animation: pop 1.2s var(--ease) .25s forwards; }
-    @keyframes pop { to { opacity: 1; transform: none; } }
-
-    /* Scroll reveal: fades up and sharpens as it comes into view (JS adds .in) */
-    [data-reveal] { opacity: 0; transform: translateY(32px); filter: blur(6px); transition: opacity .9s var(--ease), transform .9s var(--ease), filter .9s var(--ease); transition-delay: var(--d, 0s); }
-    [data-reveal].in { opacity: 1; transform: none; filter: none; }
-
-    /* Sections */
-    section { padding: 88px 0; scroll-margin-top: 68px; }
-    .alt { background: var(--subtle); }
-    .head { max-width: 40em; margin-bottom: 40px; }
-    .head p { color: var(--muted); margin-top: 14px; font-size: 18px; }
-
-    /* Demo clip (dark in both themes; it has its own captions) */
-    #demo .head { margin-left: auto; margin-right: auto; text-align: center; }
-    .demo { display: block; width: min(340px, 78vw); height: auto; aspect-ratio: 9 / 16; margin: 0 auto; border-radius: 28px; background: #F7F7F5;
-      box-shadow: 0 0 0 1px rgba(29,33,37,.12), 0 40px 70px -30px rgba(29,33,37,.45); }
-    @media (prefers-color-scheme: dark) { .demo { background: #0B0E10; } } /* the clip's own background, light or dark */
-
-    /* Screenshot carousel: swipe on phones (snaps, the centred one grows); two rows of four on wide screens */
-    .shots { position: relative; }
-    .track { display: flex; gap: 22px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 calc(50% - 140px); padding: 20px calc(50% - 140px) 34px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
-    .track::-webkit-scrollbar { display: none; }
-    .slide { margin: 0; scroll-snap-align: center; flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 20px; }
-    /* They arrive together when the carousel comes into view (the off-screen ones would never "intersect" alone). */
-    .slide { opacity: 0; transform: translateY(40px) scale(.96); transition: opacity .9s var(--ease), transform .9s var(--ease); transition-delay: var(--d, 0s); }
-    .track.in .slide { opacity: 1; transform: none; }
-    .track.live .slide { transition: transform .35s var(--ease), opacity .35s; transition-delay: 0s; }
-    .slide .phone { --w: 280px; }
-    .slide figcaption { text-align: center; max-width: 260px; }
-    .slide figcaption b { display: block; font-size: 18px; letter-spacing: -0.01em; }
-    .slide figcaption span { color: var(--muted); font-size: 15px; }
-    .dots { display: flex; justify-content: center; margin-top: 4px; }
-    /* A 44px tap area around each small dot. */
-    .dots button { width: 44px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; border-radius: 99px; }
-    .dots button::before { content: ""; width: 8px; height: 8px; border-radius: 99px; background: var(--line); transition: width .3s var(--ease), background .3s; }
-    .dots button[aria-selected="true"]::before { width: 26px; background: var(--mint); }
-    .dots button:focus-visible { outline: 2px solid var(--mint-text); outline-offset: -6px; }
-    @media (min-width: 1180px) {
-      .track { overflow: visible; justify-content: center; padding: 20px 0 10px; }
-      .track.live .slide { transform: none !important; opacity: 1 !important; }
-      .slide:nth-child(even) { margin-top: 56px; }
-      .slide .phone { transition: transform .5s var(--ease); }
-      .slide:hover .phone { transform: translateY(-10px) rotate(-1deg); }
-      .dots { display: none; }
-      .track { flex-wrap: wrap; gap: 56px 36px; max-width: 1060px; margin: 0 auto; }
-      .slide .phone { --w: 228px; }
-      .slide figcaption { max-width: 228px; }
-    }
-
-    .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-    .card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 26px; }
-    .card.in { transition: opacity .9s var(--ease), transform .4s var(--ease), filter .9s var(--ease), box-shadow .4s; }
-    .card.in:hover { transform: translateY(-4px); box-shadow: 0 20px 40px -24px rgba(29,33,37,.25); }
-    .card .ic { width: 46px; height: 46px; border-radius: 14px; background: var(--mint-50); color: var(--mint-text); display: grid; place-items: center; margin-bottom: 18px; }
-    .card .ic svg { width: 22px; height: 22px; }
-    .card p { color: var(--muted); margin-top: 8px; font-size: 16px; }
-    .list { margin: 16px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; font-size: 15px; }
-    .list li { display: flex; gap: 10px; }
-    .list li::before { content: ""; flex: 0 0 6px; height: 6px; margin-top: 9px; border-radius: 3px; background: var(--mint); }
-
-    /* Privacy block: graphite (the brand's ~20%) */
-    .dark { position: relative; overflow: hidden; background: #1D2125; color: #F7F7F5; }
-    .dark::before { content: ""; position: absolute; width: 520px; height: 520px; right: -160px; top: -200px; border-radius: 50%; background: radial-gradient(closest-side, rgba(22,226,154,.22), transparent); pointer-events: none; }
-    .dark .head p { color: #C4C8CC; }
-    .dark .eyebrow { color: #16E29A; }
-    .promise { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 40px; margin: 0; padding: 0; list-style: none; }
-    .promise li { padding: 22px 0; border-top: 1px solid #3A4046; display: flex; gap: 16px; }
-    .promise .n { flex: 0 0 auto; width: 32px; height: 32px; border-radius: 10px; background: rgba(22,226,154,.14); color: #16E29A; display: grid; place-items: center; }
-    .promise .n svg { width: 18px; height: 18px; }
-    .promise b { display: block; font-size: 18px; margin-bottom: 4px; }
-    .promise span { color: #C4C8CC; font-size: 16px; }
-
-    .steps { counter-reset: s; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-    .steps .card { position: relative; padding-top: 64px; }
-    .steps .card::before { counter-increment: s; content: counter(s); position: absolute; top: 22px; left: 26px; width: 30px; height: 30px; border-radius: 50%; background: var(--mint); color: #1D2125; font-weight: 800; display: grid; place-items: center; font-size: 15px; }
-
-    details { border-top: 1px solid var(--line); padding: 20px 0; }
-    details:last-child { border-bottom: 1px solid var(--line); }
-    summary { cursor: pointer; font-weight: 700; font-size: 18px; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
-    summary::-webkit-details-marker { display: none; }
-    summary::after { content: "+"; color: var(--mint-text); font-weight: 800; font-size: 24px; line-height: 1; transition: transform .3s var(--ease); }
-    details[open] summary::after { transform: rotate(45deg); }
-    details p { color: var(--muted); margin-top: 10px; max-width: 46em; }
-
-    .final { text-align: center; position: relative; overflow: hidden; }
-    .final::before { content: ""; position: absolute; left: 50%; top: 50%; width: 700px; height: 360px; transform: translate(-50%, -50%); background: radial-gradient(closest-side, color-mix(in srgb, var(--mint) 22%, transparent), transparent); pointer-events: none; }
-    .final .wrap { position: relative; }
-    .final p { color: var(--muted); margin: 16px auto 30px; max-width: 32em; font-size: 18px; }
-    footer { border-top: 1px solid var(--line); padding: 32px 0 calc(32px + env(safe-area-inset-bottom)); font-size: 14px; color: var(--muted); }
-    footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; align-items: center; }
-    footer nav { display: flex; flex-wrap: wrap; gap: 8px 20px; }
-    footer a { color: var(--muted); text-decoration: none; }
-    footer a:hover { color: var(--ink); }
-
-    @media (max-width: 900px) {
-      .hero { padding-top: 24px; }
-      /* Phones: the app shows right under the button, the trust ticks drop below it. */
-      .hero .wrap { grid-template-columns: 1fr; gap: 0; }
-      .hero .copy { display: contents; }
-      .hero .eyebrow { justify-self: start; }
-      .stage { order: 1; margin-top: 36px; }
-      .trust { order: 2; justify-content: center; }
-      .stage .phone { --w: min(250px, 66vw); }
-      .grid3, .steps { grid-template-columns: 1fr; }
-      .promise { grid-template-columns: 1fr; }
-      section { padding: 64px 0; }
-    }
-    @media (max-width: 420px) { header .btn { padding: 0 14px; } .logo { font-size: 23px; } .logo img { width: 32px; height: 32px; } .slide .phone { --w: 250px; }
-      .track { scroll-padding: 0 calc(50% - 130px); padding-left: calc(50% - 130px); padding-right: calc(50% - 130px); } }
-    @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
-      *, *::before, *::after { animation: none !important; transition: none !important; }
-      [data-reveal], .rise, .pop, .slide { opacity: 1 !important; transform: none !important; filter: none !important; }
-    }
-  </style>
+  <link rel="stylesheet" href="assets/home.css" />
+  <script>document.documentElement.classList.add('js')</script>
+  <script src="assets/home.js" defer onerror="document.documentElement.classList.remove('js')"></script>
 </head>
 <body>
   <header>
     <div class="wrap">
       <a class="logo" href="/" aria-label="Uplift home">
-        <img class="mark-light" src="assets/mark.svg" alt="" width="38" height="38" />
-        <img class="mark-dark" src="assets/mark-reversed.svg" alt="" width="38" height="38" style="display:none" />
+        <svg id="mark" viewBox="0 0 200 200" width="38" height="38" aria-hidden="true"><path id="mark-u" d="M62 76V118C62 146 80 164 100 164S138 146 138 118V76" fill="none" stroke="currentColor" stroke-width="26" stroke-linecap="round" /><circle cx="100" cy="112" r="14" fill="currentColor" /><g id="mark-bar" fill="#16E29A"><rect x="19" y="43" width="162" height="10" rx="5" /><rect x="30" y="24" width="14" height="48" rx="6" /><rect x="15" y="33" width="10" height="30" rx="4" /><rect x="156" y="24" width="14" height="48" rx="6" /><rect x="175" y="33" width="10" height="30" rx="4" /></g></svg>
         <span>up<em>lift</em></span>
       </a>
-      <a class="btn btn-primary" href="https://app.getuplift.pro/">Open the app</a>
+      <a class="btn" href="https://app.getuplift.pro/">Open Uplift</a>
     </div>
+    <!-- The header's rule is a barbell: every toy you finish hangs a plate on it. -->
+    <div class="hbar" aria-hidden="true"><i id="hl"></i><i id="hr"></i></div>
   </header>
 
   <main>
-    <section class="hero">
+    <section class="hero" id="hero">
       <div class="wrap">
+        <div class="say">
+          <p class="kind">Private workout tracker</p>
+          <h1>Train hard. <br />Keep it yours.</h1>
+        </div>
+        <button class="lifter" id="lifter" type="button" disabled aria-label="Lift the word lift up to the word up">
+          <svg viewBox="0 0 400 330" aria-hidden="true">
+            <path id="arms" d="M168 256V268C168 292 182 306 200 306S232 292 232 268V256" fill="none" stroke="currentColor" stroke-width="24" stroke-linecap="round" />
+            <circle id="noggin" cx="200" cy="270" r="13" fill="currentColor" />
+            <g id="hoist" transform="translate(0 232)">
+              <rect class="steel" x="12" y="-1" width="376" height="8" rx="4" />
+              <g id="hoist-plates"></g>
+              <text class="lift" x="199" y="-4">lift</text>
+            </g>
+            <text class="up" id="word-up" x="198" y="136" text-anchor="end">up</text>
+            <path d="M20 321H380" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity=".25" />
+          </svg>
+          <span class="tap" id="lift-tap">Tap to lift</span>
+        </button>
+        <button type="button" class="noise js-only" id="noise" aria-pressed="false">Gym noise: off</button>
+        <div class="go">
+          <p class="lead">Log lifts, yoga, runs and classes, and see your progress. No account needed. Your data stays on your phone unless you turn on Online backup.</p>
+          <div class="ctas"><a class="btn" href="https://app.getuplift.pro/">Open Uplift <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="textlink" href="#demo">See it in action</a></div>
+          <p class="fine">Works on iPhone + Android, no app store needed</p>
+          <ul class="ticks"><li>No sign-up needed</li><li>Works offline</li><li>No ads or trackers</li></ul>
+        </div>
+      </div>
+      <p class="sr" role="status" id="lift-say"></p>
+    </section>
+
+    <section class="room" id="features">
+      <div class="wrap duo">
         <div class="copy">
-          <div class="eyebrow rise">Private workout tracker</div>
-          <h1><span class="rise" style="--d:.08s;display:block">Train hard.</span><span class="rise" style="--d:.18s;display:block">Keep it yours.</span></h1>
-          <p class="lead rise" style="--d:.3s">Log lifts, yoga, runs and classes, and see your progress. No account needed, and your data stays on your phone.</p>
-          <div class="ctas rise" style="--d:.42s">
-            <a class="btn btn-primary" href="https://app.getuplift.pro/">Open Uplift <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-            <a class="btn btn-outline" href="#demo">See it in action</a>
-          </div>
-          <p class="platforms rise" style="--d:.48s">Works on iPhone + Android, no app store needed</p>
-          <div class="trust rise" style="--d:.54s"><span>No sign-up needed</span><span>Works offline</span><span>No ads or trackers</span></div>
+          <h2>Beat last time</h2>
+          <p>Start from a ready-made plan or your own template, and from your second workout every set comes filled in with last time’s numbers, with a nudge to go a little heavier. Tick a set, rest starts, and the next one is ready.</p>
+          <ul class="list"><li>Plans, and your next workout in one tap</li><li>Rest timer, supersets and warm-up sets</li><li>Personal bests, notes, effort per set (RPE)</li><li>Do any past workout again in one tap</li><li>Bring your history from the Strong app</li></ul>
+          <p class="toyhint js-only">Everything on this page is playable. Finish a toy and a plate drops onto the bar at the top.</p>
         </div>
-        <div class="stage">
-          <div class="glow" aria-hidden="true"></div>
-          <div class="pop"><div class="float"><div id="hero-phone">
-            <div class="phone" role="img" aria-label="The Uplift home screen: start the next workout in one tap, the weekly goal smashed at 4 of 3, a look back at a month ago, and a challenge in progress">
-              <i class="b b1"></i><i class="b b2"></i><i class="b b3"></i><i class="b b4"></i>
-              <div class="screen"><div class="island"></div><div class="status"><span>9:41</span><span class="si"></span></div><picture><source media="(prefers-color-scheme: dark)" srcset="assets/screens/home-dark.jpg" /><img src="assets/screens/home.jpg" alt="" width="402" height="820" /></picture><div class="home-bar"></div></div>
-            </div>
-          </div></div></div>
+        <div class="toy log" id="log" aria-label="Try it: log three sets of goblet squats" role="group">
+          <div class="logtop"><b>Goblet Squat</b><span id="log-vol">0 kg lifted</span></div>
+          <div class="nudge" id="log-nudge"><span>Try 30 kg × 10 today: +2 kg on last time.</span><button type="button" id="log-use">Use</button></div>
+          <div class="sets" id="log-sets">
+            <div class="hd"><span>Set</span><span>Previous</span><span>kg</span><span>Reps</span><span>Done</span></div>
+            <div class="set"><b>1</b><span>28 × 10</span><i class="kg">28</i><i>10</i><button type="button" aria-label="Tick set 1" aria-pressed="false">✓</button></div>
+            <div class="set"><b>2</b><span>28 × 10</span><i class="kg">28</i><i>10</i><button type="button" aria-label="Tick set 2" aria-pressed="false">✓</button></div>
+            <div class="set"><b>3</b><span>28 × 10</span><i class="kg">28</i><i>10</i><button type="button" aria-label="Tick set 3" aria-pressed="false">✓</button></div>
+          </div>
+          <div class="rest" id="log-rest"><b>Rest</b><span id="log-clock">1:30</span><i><u id="log-fill"></u></i></div>
+          <p class="say2" role="status" id="log-say">Take the nudge, then tick your sets.</p>
+          <div class="stamp" id="log-stamp" aria-hidden="true">New best<br /><b>30 kg × 10</b></div>
         </div>
       </div>
     </section>
 
-    <section class="alt" id="demo">
+    <section class="room graphite" id="plates">
       <div class="wrap">
-        <div class="head" data-reveal>
-          <div class="eyebrow">See it in action</div>
+        <div class="split">
+          <h2>What goes on the bar?</h2>
+          <p>The plate calculator tells you what to load on each side, so you can save the maths for counting reps. Drag plates on, or tap them. Please don’t ego lift.</p>
+        </div>
+        <div class="toy platetoy">
+          <div class="readout"><output id="pl-total">20</output><span>kg</span></div>
+          <svg id="pl-bar" viewBox="0 0 400 160" role="img" aria-label="An empty 20 kg bar"></svg>
+          <p class="say2" role="status" id="pl-say">Just the bar. Can you make 100 kg?</p>
+          <div class="rack" id="pl-rack"></div>
+          <button class="quiet" type="button" id="pl-strip">Strip the bar</button>
+        </div>
+        <p class="center">The same calculator is free on this site, with no app needed: <a href="/tools/plate-calculator/">plate calculator</a>.</p>
+      </div>
+    </section>
+
+    <section class="room soft" id="trends">
+      <div class="wrap duo flip">
+        <div class="copy">
+          <h2>Every day can’t be bench day</h2>
+          <p>Uplift paints the muscles you’ve worked and leaves the ones you’ve been skipping pale, with exercises for them. This lifter has only ever benched. Give them a better week.</p>
+          <ul class="list"><li>Weekly totals, streaks and a year of training days</li><li>A training calendar and a Monday recap</li><li>A drawing of each movement, how to set up, what to avoid, and form videos on YouTube</li></ul>
+        </div>
+        <div class="toy bodytoy" id="bodytoy">
+          <div class="body" id="body"><img src="assets/body.svg" alt="Front and back of a body, with each muscle marked" width="400" height="400" loading="lazy" /></div>
+          <p class="say2" role="status" id="body-say">Legs is your lightest: 0 sets.</p>
+          <div class="moves" id="moves"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="room yoga" id="yoga">
+      <div class="wrap duo">
+        <div class="copy">
+          <h2>More than lifting</h2>
+          <p>Yoga asanas and pranayama, runs, rides, swims, sports and classes, each logged the way it’s done.</p>
+          <ul class="list"><li>39 asanas as rounds × hold, with how-to steps</li><li>A hold timer that counts each round and side</li><li>Anulom Vilom, Kapalbhati, Surya Namaskar</li><li>Estimated calories for every workout</li></ul>
+        </div>
+        <div class="toy holdtoy">
+          <button type="button" class="hold" id="hold" aria-describedby="hold-say">
+            <svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="92" /><circle id="hold-ring" cx="100" cy="100" r="92" pathLength="1" /></svg>
+            <img src="assets/illustrations/vasisthasana/1.svg" alt="" width="200" height="200" loading="lazy" draggable="false" />
+            <b id="hold-n">Press and hold</b>
+          </button>
+          <p class="say2" role="status" id="hold-say">Side plank (Vasisthasana), 5 seconds each side.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="room" id="weight">
+      <div class="wrap">
+        <div class="split">
+          <h2>Iron out the noise</h2>
+          <p>Your weight jumps around every day. Uplift draws a smoothed trend that ignores daily noise, against a target plan at a safe weekly pace. Run the iron over six weeks of weigh-ins.</p>
+        </div>
+        <div class="toy irontoy" id="irontoy">
+          <div class="scales"><div><span>What the scale says</span><b id="ir-raw">80.6 kg</b></div><div><span>What’s really going on</span><b id="ir-trend">?</b></div></div>
+          <div class="plot">
+            <svg viewBox="0 0 360 170" aria-hidden="true" preserveAspectRatio="none"><path id="ir-plan" /><path id="ir-line" /></svg>
+            <div id="ir-iron" aria-hidden="true"><svg viewBox="0 0 80 58"><path d="M4 52C6 30 26 20 52 20H70L76 52Z" fill="var(--mint)" /><path d="M2 52H78V57H2Z" fill="currentColor" /><path d="M24 20C24 6 34 4 44 4H62C70 4 70 12 70 20" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" /></svg></div>
+            <input id="ir-range" type="range" min="0" max="100" value="0" aria-label="Iron the weight chart smooth" />
+          </div>
+          <p class="legend"><span class="k1">Weigh-ins</span><span class="k2">Trend</span><span class="k3">Plan</span></p>
+          <p class="say2" role="status" id="ir-say">Drag the iron across.</p>
+        </div>
+        <ul class="list cols"><li>Charts for every exercise</li><li>BMI, body fat, measurements, photos</li><li>Weigh-in reminders in your own calendar</li><li>kg or lb, cm or ft / in</li><li>Touch the chart to read any day</li></ul>
+      </div>
+    </section>
+
+    <section class="room graphite" id="demo">
+      <div class="wrap duo">
+        <div class="copy">
           <h2>Fifteen seconds at the gym</h2>
-          <p>Tick your sets, beat last time, watch the numbers climb.</p>
+          <p>The real app this time. Tick your sets, beat last time, watch the numbers climb.</p>
+          <p class="fine">Recorded with Online backup off, which is how Uplift starts.</p>
         </div>
-        <!-- Self-hosted on purpose: a YouTube embed would load Google's trackers. Starts when scrolled into view (script below). -->
-        <video class="demo" id="demo-video" width="720" height="1280" muted loop playsinline preload="none" aria-label="Uplift in 16 seconds: everything stays on your phone; log every set as the next one fills in; beat last time with a suggestion to go 2 kg heavier; watch a lift climb on its chart; see which muscles you skip; your backups stay on your phone"></video>
+        <!-- Self-hosted on purpose: a YouTube embed would load Google's trackers. The script picks light or dark and plays it on screen. -->
+        <video class="demo" id="demo-video" width="720" height="1280" muted loop playsinline controls preload="none" poster="assets/demo/poster.jpg" src="assets/demo/demo.mp4" aria-label="Uplift in 16 seconds: log every set as the next one fills in; beat last time with a suggestion to go 2 kg heavier; watch a lift climb on its chart; see which muscles you skip; save a backup file"></video>
       </div>
     </section>
 
-    <section id="inside">
-      <div class="wrap">
-        <div class="head" data-reveal>
-          <div class="eyebrow">A look inside</div>
-          <h2>Made for the gym floor</h2>
-          <p>Big targets, every set ready to tick (from your second workout, filled in with last time's numbers), and nothing between you and your next set.</p>
-        </div>
+    <section class="room soft" id="inside">
+      <div class="wrap split">
+        <h2>Made for the gym floor</h2>
+        <p>Big targets, every set ready to tick, and nothing between you and your next set. These are real screens: swipe through.</p>
       </div>
-      <div class="shots">
-        <div class="track" id="track">
-          <figure class="slide" style="--d:0.00s">
-            <div class="phone" role="img" aria-label="Full body in progress: a suggestion to try 30 kg today, the first set ticked, the next ones filled in, and the rest timer counting down">
-              <i class="b b1"></i><i class="b b2"></i><i class="b b3"></i><i class="b b4"></i>
-              <div class="screen"><div class="island"></div><div class="status"><span>9:41</span><span class="si"></span></div><picture><source media="(prefers-color-scheme: dark)" srcset="assets/screens/workout-dark.jpg" /><img src="assets/screens/workout.jpg" alt="" width="402" height="820" /></picture><div class="home-bar"></div></div>
-            </div>
-            <figcaption><b>Beat last time</b><span>Last time’s numbers are filled in, with a nudge to go a little heavier. Tick a set, rest starts and the next set is ready.</span></figcaption>
-          </figure>
-          <figure class="slide" style="--d:0.08s">
-            <div class="phone" role="img" aria-label="Workout saved: time, sets and volume against last time, the weekly goal met, how it felt, and a button to share it">
-              <i class="b b1"></i><i class="b b2"></i><i class="b b3"></i><i class="b b4"></i>
-              <div class="screen"><div class="island"></div><div class="status"><span>9:41</span><span class="si"></span></div><picture><source media="(prefers-color-scheme: dark)" srcset="assets/screens/share-dark.jpg" /><img src="assets/screens/share.jpg" alt="" width="402" height="820" loading="lazy" /></picture><div class="home-bar"></div></div>
-            </div>
-            <figcaption><b>Celebrate every best</b><span>Your time, sets and volume against last time, personal bests and a closed weekly ring, and a picture to share on Instagram or WhatsApp.</span></figcaption>
-          </figure>
-          <figure class="slide" style="--d:0.16s">
-            <div class="phone" role="img" aria-label="Goblet squat: a drawing of the movement, a button to start a workout with it, a form video on YouTube, and how to set up">
-              <i class="b b1"></i><i class="b b2"></i><i class="b b3"></i><i class="b b4"></i>
-              <div class="screen"><div class="island"></div><div class="status"><span>9:41</span><span class="si"></span></div><picture><source media="(prefers-color-scheme: dark)" srcset="assets/screens/exercise-dark.jpg" /><img src="assets/screens/exercise.jpg" alt="" width="402" height="820" loading="lazy" /></picture><div class="home-bar"></div></div>
-            </div>
-            <figcaption><b>Learn each exercise</b><span>A drawing of the movement, how to set up, what to avoid, and form videos on YouTube.</span></figcaption>
-          </figure>
-          <figure class="slide" style="--d:0.24s">
-            <div class="phone" role="img" aria-label="Trophies: 25 workouts, 10 personal bests, the weekly goal met 4 weeks running, and a progress bar to the next one">
-              <i class="b b1"></i><i class="b b2"></i><i class="b b3"></i><i class="b b4"></i>
-              <div class="screen"><div class="island"></div><div class="status"><span>9:41</span><span class="si"></span></div><picture><source media="(prefers-color-scheme: dark)" srcset="assets/screens/trophies-dark.jpg" /><img src="assets/screens/trophies.jpg" alt="" width="402" height="820" loading="lazy" /></picture><div class="home-bar"></div></div>
-            </div>
-            <figcaption><b>Trophies worth earning</b><span>Milestones from your own log, like 5 tonnes lifted, about an elephant.</span></figcaption>
-          </figure>
-          <figure class="slide" style="--d:0.32s">
-            <div class="phone" role="img" aria-label="Challenges: 12 workouts in 4 weeks done, run 50 km in a month in progress, and more to join">
-              <i class="b b1"></i><i class="b b2"></i><i class="b b3"></i><i class="b b4"></i>
-              <div class="screen"><div class="island"></div><div class="status"><span>9:41</span><span class="si"></span></div><picture><source media="(prefers-color-scheme: dark)" srcset="assets/screens/challenges-dark.jpg" /><img src="assets/screens/challenges.jpg" alt="" width="402" height="820" loading="lazy" /></picture><div class="home-bar"></div></div>
-            </div>
-            <figcaption><b>Challenge a friend</b><span>Solo challenges, or send a friend a link to match your best. No account needed.</span></figcaption>
-          </figure>
-          <figure class="slide" style="--d:0.40s">
-            <div class="phone" role="img" aria-label="September, wrapped: 15 workouts on 15 days, 137 tonnes lifted and 26 personal bests">
-              <i class="b b1"></i><i class="b b2"></i><i class="b b3"></i><i class="b b4"></i>
-              <div class="screen"><div class="island"></div><div class="status"><span>9:41</span><span class="si"></span></div><picture><source media="(prefers-color-scheme: dark)" srcset="assets/screens/wrapped-dark.jpg" /><img src="assets/screens/wrapped.jpg" alt="" width="402" height="820" loading="lazy" /></picture><div class="home-bar"></div></div>
-            </div>
-            <figcaption><b>Your month, wrapped</b><span>On the 1st, the month in one story: your best week, heaviest lift and milestones, ready to share.</span></figcaption>
-          </figure>
-          <figure class="slide" style="--d:0.48s">
-            <div class="phone" role="img" aria-label="History trends: the muscles worked in the last 30 days on a front and back body, with the lightest group called out">
-              <i class="b b1"></i><i class="b b2"></i><i class="b b3"></i><i class="b b4"></i>
-              <div class="screen"><div class="island"></div><div class="status"><span>9:41</span><span class="si"></span></div><picture><source media="(prefers-color-scheme: dark)" srcset="assets/screens/trends-dark.jpg" /><img src="assets/screens/trends.jpg" alt="" width="402" height="820" loading="lazy" /></picture><div class="home-bar"></div></div>
-            </div>
-            <figcaption><b>See your trends</b><span>The muscles you’ve been skipping (and exercises for them), weekly totals, streaks and a year of training days.</span></figcaption>
-          </figure>
-          <figure class="slide" style="--d:0.56s">
-            <div class="phone" role="img" aria-label="The Me tab: an 80.1 kg weight trend, a target plan and a chart of weigh-ins you can touch to read any day">
-              <i class="b b1"></i><i class="b b2"></i><i class="b b3"></i><i class="b b4"></i>
-              <div class="screen"><div class="island"></div><div class="status"><span>9:41</span><span class="si"></span></div><picture><source media="(prefers-color-scheme: dark)" srcset="assets/screens/me-dark.jpg" /><img src="assets/screens/me.jpg" alt="" width="402" height="820" loading="lazy" /></picture><div class="home-bar"></div></div>
-            </div>
-            <figcaption><b>Watch the trend, not the scale</b><span>A smoothed weight trend against a steady, realistic plan to your target. Touch the chart to read any day.</span></figcaption>
-          </figure>
-        </div>
-        <div class="dots" id="dots" role="tablist" aria-label="Screenshots"></div>
+      <div class="strip" tabindex="0" role="region" aria-label="Screenshots of the app">
+        <figure><div class="phone"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/screens/home-dark.jpg" /><img src="assets/screens/home.jpg" alt="The Uplift home screen: start the next workout in one tap, the weekly goal smashed at 4 of 3, a look back at a month ago, and a challenge in progress" width="402" height="820" loading="lazy" /></picture></div><figcaption><b>Your next workout, one tap away</b><span>The week’s goal, how far you’ve come and the challenge you’re on, on one screen.</span></figcaption></figure>
+        <figure><div class="phone"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/screens/workout-dark.jpg" /><img src="assets/screens/workout.jpg" alt="Full body in progress: a suggestion to try 30 kg today, the first set ticked, the next ones filled in, and the rest timer counting down" width="402" height="820" loading="lazy" /></picture></div><figcaption><b>Beat last time</b><span>Last time’s numbers are filled in, with a nudge to go a little heavier. Tick a set, rest starts and the next set is ready.</span></figcaption></figure>
+        <figure><div class="phone"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/screens/share-dark.jpg" /><img src="assets/screens/share.jpg" alt="Workout saved: time, sets and volume against last time, the weekly goal met, how it felt, and a button to share it" width="402" height="820" loading="lazy" /></picture></div><figcaption><b>Celebrate every best</b><span>Your time, sets and volume against last time, personal bests and a closed weekly ring, and a picture to share on Instagram or WhatsApp.</span></figcaption></figure>
+        <figure><div class="phone"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/screens/exercise-dark.jpg" /><img src="assets/screens/exercise.jpg" alt="Goblet squat: a drawing of the movement, a button to start a workout with it, a form video on YouTube, and how to set up" width="402" height="820" loading="lazy" /></picture></div><figcaption><b>Learn each exercise</b><span>A drawing of the movement, how to set up, what to avoid, and form videos on YouTube.</span></figcaption></figure>
+        <figure><div class="phone"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/screens/trophies-dark.jpg" /><img src="assets/screens/trophies.jpg" alt="Trophies: 25 workouts, 10 personal bests, the weekly goal met 4 weeks running, and a progress bar to the next one" width="402" height="820" loading="lazy" /></picture></div><figcaption><b>Trophies worth earning</b><span>Milestones from your own log, like 5 tonnes lifted, about an elephant.</span></figcaption></figure>
+        <figure><div class="phone"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/screens/challenges-dark.jpg" /><img src="assets/screens/challenges.jpg" alt="Challenges: 12 workouts in 4 weeks done, run 50 km in a month in progress, and more to join" width="402" height="820" loading="lazy" /></picture></div><figcaption><b>Challenge a friend</b><span>Solo challenges, or send a friend a link to match your best. No account needed.</span></figcaption></figure>
+        <figure><div class="phone"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/screens/wrapped-dark.jpg" /><img src="assets/screens/wrapped.jpg" alt="September, wrapped: 15 workouts on 15 days, 137 tonnes lifted and 26 personal bests" width="402" height="820" loading="lazy" /></picture></div><figcaption><b>Your month, wrapped</b><span>On the 1st, the month in one story: your best week, heaviest lift and milestones, ready to share.</span></figcaption></figure>
+        <figure><div class="phone"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/screens/trends-dark.jpg" /><img src="assets/screens/trends.jpg" alt="History trends: the muscles worked in the last 30 days on a front and back body, with the lightest group called out" width="402" height="820" loading="lazy" /></picture></div><figcaption><b>See your trends</b><span>The muscles you’ve been skipping (and exercises for them), weekly totals, streaks and a year of training days.</span></figcaption></figure>
+        <figure><div class="phone"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/screens/me-dark.jpg" /><img src="assets/screens/me.jpg" alt="The Me tab: an 80.1 kg weight trend, a target plan and a chart of weigh-ins you can touch to read any day" width="402" height="820" loading="lazy" /></picture></div><figcaption><b>Watch the trend, not the scale</b><span>A smoothed weight trend against a steady, realistic plan to your target. Touch the chart to read any day.</span></figcaption></figure>
       </div>
     </section>
 
-    <section class="alt" id="how">
-      <div class="wrap">
-        <div class="head" data-reveal>
-          <div class="eyebrow">Get started</div>
-          <h2>Ready in under a minute</h2>
-          <p>Uplift runs in your phone's browser and installs like an app. No app store needed.</p>
+    <section class="room yell js-only" id="curl">
+      <div class="wrap duo">
+        <div class="copy">
+          <h2>Your phone is now a dumbbell</h2>
+          <p>Grip it, let your arm hang, and curl. The arm on screen is your arm. No phone in your hand? Drag the fist up and down.</p>
+          <p class="fine">Purely a warm-up: in the app you tick your own sets. The motion sensor is read on this page and goes nowhere.</p>
         </div>
-        <div class="steps">
-          <div class="card" data-reveal style="--d:0s"><h3>Open <a href="https://app.getuplift.pro/">app.getuplift.pro</a></h3><p>In Safari on iPhone, or Chrome on Android.</p></div>
-          <div class="card" data-reveal style="--d:.1s"><h3>Add it to your Home Screen</h3><p>It then opens full screen, works offline, and your data is safer. The app shows you how.</p></div>
-          <div class="card" data-reveal style="--d:.2s"><h3>Log your first workout</h3><p>Pick a goal, start a workout, tick your sets. Coming from another app? Bring your history with you.</p></div>
-        </div>
-      </div>
-    </section>
-
-    <section id="features">
-      <div class="wrap">
-        <div class="head" data-reveal>
-          <div class="eyebrow">What it does</div>
-          <h2>Everything you do to get fitter, in one log</h2>
-          <p>Built around how people actually train: quick to fill in between sets, honest about progress.</p>
-        </div>
-        <div class="grid3">
-          <div class="card" data-reveal style="--d:0s">
-            <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12"/></svg></div>
-            <h3>Workouts that fill themselves in</h3>
-            <p>Start from a ready-made plan or your own template, and every set comes pre-filled with last time's numbers.</p>
-            <ul class="list"><li>Plans, and your next workout in one tap</li><li>Tick a set and the next one is filled in</li><li>Rest timer, supersets, warm-up sets, plate calculator</li><li>Personal bests, notes, effort per set (RPE)</li><li>Do any past workout again in one tap</li><li>Bring your history from the Strong app</li></ul>
+        <div class="toy curltoy">
+          <div class="gym" id="gym">
+            <svg viewBox="0 0 340 390" aria-hidden="true">
+              <path d="M0 24C44 8 96 6 128 34C150 54 156 92 152 122L66 132C62 200 58 300 60 390H0Z" fill="#fff" />
+              <path d="M66 130L152 120" stroke="#D93A3A" stroke-width="12" />
+              <ellipse id="bicep" cx="122" cy="172" rx="34" ry="46" fill="currentColor" />
+              <path d="M76 134L148 126C150 168 146 200 142 226A34 34 0 0 1 76 226C72 200 72 168 76 134Z" fill="currentColor" />
+              <g id="fore" transform="rotate(62 110 226)"><path d="M110 192C160 184 196 200 232 208V244C196 252 160 264 110 260A34 34 0 0 1 110 192Z" fill="currentColor" stroke="var(--yellow)" stroke-width="5" /><g id="fist"><rect x="226" y="166" width="62" height="122" rx="13" fill="#F7F7F5" stroke="#1D2125" stroke-width="6" /><rect x="235" y="178" width="44" height="98" rx="5" fill="#16E29A" /><rect x="222" y="196" width="50" height="15" rx="7.5" fill="currentColor" /><rect x="222" y="213" width="54" height="15" rx="7.5" fill="currentColor" /><rect x="222" y="230" width="50" height="15" rx="7.5" fill="currentColor" /><circle cx="228" cy="221" r="25" fill="currentColor" /></g></g>
+            </svg>
+            <output id="curl-n">0</output>
           </div>
-          <div class="card" data-reveal style="--d:.1s">
-            <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="5" r="2"/><path d="M12 7v6M6 10l6 3 6-3M8 21l4-8 4 8"/></svg></div>
-            <h3>More than lifting</h3>
-            <p>Yoga asanas and pranayama, runs, rides, swims, sports and classes, each logged the way it's done.</p>
-            <ul class="list"><li>39 asanas as rounds × hold, with how-to steps</li><li>A hold timer that counts each round and side</li><li>Anulom Vilom, Kapalbhati, Surya Namaskar</li><li>Estimated calories for every workout</li></ul>
-          </div>
-          <div class="card" data-reveal style="--d:.2s">
-            <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 17l5-5 4 3 8-8"/><path d="M15 7h5v5"/></svg></div>
-            <h3>Progress you can trust</h3>
-            <p>A weight trend that ignores daily noise, a target plan at a safe weekly pace, and charts for every exercise.</p>
-            <ul class="list"><li>A training calendar, streaks and a Monday recap</li><li>Which muscles you’ve been skipping, with exercises for them</li><li>BMI, body fat, measurements, photos</li><li>Weigh-in reminders in your own calendar</li><li>kg or lb, cm or ft / in</li></ul>
-          </div>
+          <input class="sr" type="range" id="curl-range" min="0" max="100" value="0" aria-label="Curl the arm" />
+          <button type="button" class="play" id="curl-go" hidden>Use my phone as the weight</button>
+          <p class="say2" role="status" id="curl-say">Drag the fist up, then down. Ten reps.</p>
         </div>
       </div>
     </section>
 
-    <section class="alt" id="keep-going">
+    <section class="room" id="keep-going">
       <div class="wrap">
-        <div class="head" data-reveal>
-          <div class="eyebrow">Keep going</div>
+        <div class="split">
           <h2>Built to bring you back</h2>
           <p>A goal for the week, a nudge from your own calendar, and something to celebrate when you get there.</p>
         </div>
-        <div class="grid3">
-          <div class="card" data-reveal style="--d:0s">
-            <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 8 8"/></svg></div>
+        <div class="toy yeartoy">
+          <h3>You forget most workouts. Uplift doesn’t.</h3>
+          <button type="button" class="year" id="year" aria-label="Sweep up a year of training days"><canvas id="year-cv" aria-hidden="true"></canvas></button>
+          <p class="say2" role="status" id="year-say">A year of training days, in a heap. Sweep across to put them back.</p>
+        </div>
+        <div class="tiles">
+          <article class="tile t-ring">
             <h3>A goal for every week</h3>
-            <p>Choose how many workouts a week. A ring fills as you go, and rest days never break your streak.</p>
-            <ul class="list"><li>Training days in your own calendar</li><li>“Try 30 kg today”: beat last time</li><li>An easy way back after a break</li></ul>
-          </div>
-          <div class="card" data-reveal style="--d:.1s">
-            <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6"/></svg></div>
-            <h3>Trophies and your month, wrapped</h3>
-            <p>Milestones from your own log, like 5 tonnes lifted (about an elephant), and a story of each month.</p>
-            <ul class="list"><li>36 milestones to earn</li><li>A year of training days at a glance</li><li>“Past you”: how far you’ve come</li></ul>
-          </div>
-          <div class="card" data-reveal style="--d:.2s">
-            <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg></div>
-            <h3>Challenges, with friends</h3>
-            <p>Take on 100 push-ups a day or a 3-minute plank, or dare a friend to match your best with a link.</p>
-            <ul class="list"><li>Works over WhatsApp, no account</li><li>Your progress stays on your phone</li><li>Share a picture of every win</li></ul>
-          </div>
+            <p>Choose how many workouts a week. A ring fills as you go, and rest days never break your streak. The goal here is 3.</p>
+            <div class="toy ringtoy">
+              <div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" /><circle id="ring-arc" cx="60" cy="60" r="50" pathLength="3" /></svg><b><span id="ring-n">0</span>/3</b></div>
+              <div class="flapbox"><span class="flap" id="flap">7</span><span>weeks in a row</span></div>
+              <div class="days" id="days"></div>
+              <p class="say2" role="status" id="ring-say">Tap the days you trained.</p>
+            </div>
+            <ul class="list"><li>Training days in your own calendar</li><li>An easy way back after a break</li></ul>
+          </article>
+
+          <article class="tile t-ele">
+            <h3>Outweigh an elephant</h3>
+            <p>There are 36 milestones to earn, worked out from your own log. One of them is 5 tonnes lifted, about an elephant. It adds up faster than you’d think.</p>
+            <div class="toy">
+              <svg id="saw" viewBox="0 66 400 200" role="img" aria-label="A see-saw with an elephant on one side">
+                <path d="M200 206L172 254H228Z" fill="currentColor" opacity=".55" /><path d="M10 256H390" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity=".4" />
+                <g id="saw-arm" transform="translate(200 206) rotate(14)">
+                  <rect x="-172" y="-5" width="344" height="10" rx="5" fill="currentColor" />
+                  <g id="saw-pile"></g>
+                  <g id="saw-ele"><g transform="translate(112 -5)">
+                    <g fill="#C9D3E6"><path d="M58-62q12 6 9 24" fill="none" stroke="#C9D3E6" stroke-width="5" stroke-linecap="round" /><rect x="-34" y="-34" width="19" height="34" rx="6" /><rect x="-10" y="-30" width="17" height="30" rx="6" fill="#A9B7D2" /><rect x="16" y="-30" width="17" height="30" rx="6" fill="#A9B7D2" /><rect x="38" y="-34" width="19" height="34" rx="6" /><rect x="-36" y="-86" width="96" height="62" rx="30" /><circle cx="-38" cy="-72" r="26" /></g>
+                    <path d="M-58-66C-76-58-76-34-66-24S-46-16-50-28" fill="none" stroke="#C9D3E6" stroke-width="12" stroke-linecap="round" /><path d="M-52-52q-8 10-16 6" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" />
+                    <ellipse cx="-20" cy="-72" rx="17" ry="23" fill="#A9B7D2" /><circle cx="-47" cy="-79" r="3.4" fill="#1D2125" />
+                  </g></g>
+                </g>
+              </svg>
+              <p class="tonnes"><b id="saw-t">0</b> of 5 tonnes</p>
+              <button type="button" class="play" id="saw-go">Do a set: 10 × 50 kg</button>
+              <p class="say2" role="status" id="saw-say">The elephant is winning.</p>
+            </div>
+          </article>
+
+          <article class="tile t-cal">
+            <h3>Your month, wrapped</h3>
+            <p>On the 1st, the month in one story: your best week, heaviest lift and milestones, ready to share. Tear the pages off.</p>
+            <div class="toy"><button type="button" class="pad" id="pad" aria-describedby="pad-say"></button><p class="say2" role="status" id="pad-say">Swipe a page away, or tap it.</p></div>
+            <ul class="list"><li>A year of training days at a glance</li><li>“Past you”: how far you’ve come</li><li>A picture of every win for Instagram or WhatsApp</li></ul>
+          </article>
+
+          <article class="tile t-dare">
+            <h3>Dare a friend</h3>
+            <p>Take on 100 push-ups a day or a 3-minute plank alone, or flick a friend a link to match your best. The whole challenge travels inside the link, so it works over WhatsApp with no account.</p>
+            <div class="toy arena" id="arena">
+              <div class="pal" id="pal"><span>Your friend</span><div id="pal-in">No new dares</div></div>
+              <button type="button" class="dare" id="dare"><small>I dare you</small><b id="dare-name">The 3-minute plank</b><span>Flick me up</span></button>
+            </div>
+            <p class="say2 js-only" role="status" id="dare-say">Flick the card at your friend’s phone.</p>
+            <p><a id="dare-real" href="https://app.getuplift.pro/challenge?c=eyJuYW1lIjoiVGhlIDMtbWludXRlIHBsYW5rIiwia2luZCI6ImJlc3QiLCJleGVyY2lzZUlkIjoicGxhbmsiLCJ0YXJnZXQiOjE4MCwiZGF5cyI6Mjh9">Send this dare for real</a></p>
+            <p class="fine">Your friend won’t see your progress unless you share it.</p>
+          </article>
         </div>
       </div>
     </section>
 
-    <section class="dark" id="privacy">
+    <section class="room graphite" id="privacy">
       <div class="wrap">
-        <div class="head" data-reveal>
-          <div class="eyebrow">Private by design</div>
-          <h2>Your data stays on your phone</h2>
-          <p>Most fitness apps want an account so they can keep your data. Uplift works the other way round: nothing is uploaded unless you turn on Online backup.</p>
+        <div class="split">
+          <h2>It stays on your phone until you say so</h2>
+          <p>Most fitness apps want an account so they can keep your data. Uplift works the other way round: nothing is uploaded unless you turn on Online backup. Flip the switch and watch exactly what moves.</p>
         </div>
-        <ul class="promise">
-          <li data-reveal style="--d:0s"><span class="n"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6M3 3l18 18"/></svg></span><div><b>No account needed</b><span>Nothing to sign up for. Open it and start logging.</span></div></li>
-          <li data-reveal style="--d:.08s"><span class="n"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></svg></span><div><b>On your phone by default</b><span>Your workouts, weigh-ins and photos are stored on your device. Nothing is uploaded unless you turn on Online backup.</span></div></li>
-          <li data-reveal style="--d:.16s"><span class="n"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/></svg></span><div><b>No ads, no trackers</b><span>No analytics and no cookies, on this page or in the app.</span></div></li>
-          <li data-reveal style="--d:.24s"><span class="n"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><div><b>Backups you control</b><span>Save an encrypted backup to your own Files, iCloud or Drive, and restore it on a new phone.</span></div></li>
-          <li data-reveal style="--d:.32s"><span class="n"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 18a4.5 4.5 0 0 1-.5-9 6 6 0 0 1 11.4 1.5A3.75 3.75 0 0 1 17.5 18z"/><path d="M12 15v-5M9.5 12.5 12 10l2.5 2.5"/></svg></span><div><b>Optional online backup</b><span>Sign in with your email and a 6-digit code, and Uplift backs up once a day when you open it. On a new phone, sign in to restore. Photos stay on your phone. Delete it any time.</span></div></li>
-          <li data-reveal style="--d:.4s"><span class="n"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 8.5a15 15 0 0 1 4.5-2.8M10 5.1A15 15 0 0 1 22 8.5M5 12a10 10 0 0 1 3.5-2M15.5 10A10 10 0 0 1 19 12M8.5 15.5a5 5 0 0 1 7 0M12 19h.01M3 3l18 18"/></svg></span><div><b>Works offline</b><span>Once it’s on your Home Screen, Uplift works without a connection, at the gym or anywhere else.</span></div></li>
-        </ul>
+        <div class="toy backup" id="bk" data-on="0">
+          <div class="cloud" id="bk-cloud"><b>Our server</b><div class="slots" id="bk-slots"></div><span id="bk-cloudsay">Nothing here</span></div>
+          <div class="wire" aria-hidden="true"></div>
+          <div class="handset" id="bk-old"><b>Your phone</b><div class="slots" id="bk-items"><i>Profiles</i><i>Workouts</i><i>Exercises</i><i>Weigh-ins</i><i>Templates</i><i>Challenges</i><i>Settings</i><i class="photo">Photos</i></div><svg class="crack" viewBox="0 0 100 150" preserveAspectRatio="none" aria-hidden="true"><path d="M58 0L46 34L64 52L38 78L52 104L30 150M46 34L0 48M64 52L100 40M38 78L0 96M52 104L100 128" /></svg></div>
+          <div class="handset new" id="bk-new"><b>New phone</b><div class="slots" id="bk-fresh"></div></div>
+          <div class="desk">
+            <button type="button" class="switch" role="switch" aria-checked="false" id="bk-switch"><i></i><span>Online backup</span></button>
+            <div class="code" id="bk-code" hidden><span>A 6-digit code lands in your email</span><div id="bk-digits" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+            <p class="say2" role="status" id="bk-say">Off, which is how Uplift starts. Nothing leaves the phone.</p>
+            <div class="acts"><button type="button" class="play" id="bk-main">Drop the phone</button><button type="button" class="quiet" id="bk-del" hidden>Delete online backup</button></div>
+          </div>
+        </div>
+        <div class="facts">
+          <div class="big"><h3>Optional online backup</h3><p>Sign in with your email and a 6-digit code, and Uplift backs up once a day when you open it. On a new phone, sign in to restore. Photos stay on your phone. Delete it any time.</p></div>
+          <div><h3>On your phone by default</h3><p>Your workouts, weigh-ins and photos are stored on your device. No account needed: open it and start logging.</p></div>
+          <div><h3>Backups you control</h3><p>Save an encrypted backup to your own Files, iCloud or Drive, and restore it on a new phone.</p></div>
+          <div><h3>No ads, no trackers</h3><p>No analytics and no cookies, on this page or in the app.</p></div>
+          <div><h3>Works offline</h3><p>Once it’s on your Home Screen, Uplift works without a connection, at the gym or anywhere else.</p></div>
+        </div>
       </div>
     </section>
 
-    <section id="guides">
+    <section class="room minty" id="how">
       <div class="wrap">
-        <div class="head" data-reveal>
-          <div class="eyebrow">Free guides</div>
+        <div class="split">
+          <h2>Ready in under a minute</h2>
+          <p>Uplift runs in your phone’s browser and installs like an app. No app store needed.</p>
+        </div>
+        <ol class="steps">
+          <li><h3>Open <a href="https://app.getuplift.pro/">app.getuplift.pro</a></h3><p>In Safari on iPhone, or Chrome on Android.</p></li>
+          <li><h3>Add it to your Home Screen</h3><p>It then opens full screen, works offline, and your data is safer. The app shows you how.</p></li>
+          <li><h3>Log your first workout</h3><p>Pick a goal, start a workout, tick your sets. Coming from another app? Bring your history with you.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="room" id="guides">
+      <div class="wrap">
+        <div class="split">
           <h2>Learn the lifts, pick a plan</h2>
-          <p>The same form cues and plans that are built into the app, free to read.</p>
+          <p>The same form cues and plans that are built into the app, free to read. Not sure where to start? Pull the lever.</p>
         </div>
-        <div class="grid3">
-          <div class="card" data-reveal style="--d:0s"><h3><a href="/exercises/">Exercise guides</a></h3><p>How to do 113 exercises and yoga poses: the setup, the steps, the muscles worked and the mistakes to avoid.</p></div>
-          <div class="card" data-reveal style="--d:.1s"><h3><a href="/workouts/">Workout plans</a></h3><p><a href="/workouts/push-pull-legs/">Push pull legs</a>, an <a href="/workouts/upper-lower-split/">upper / lower split</a>, a <a href="/workouts/full-body-3-day-plan/">3-day full body plan</a>, and single workouts for every muscle group.</p></div>
-          <div class="card" data-reveal style="--d:.2s"><h3>Calculators</h3><p>Estimate your max with the <a href="/tools/one-rep-max-calculator/">1RM calculator</a>, or see what goes on the bar with the <a href="/tools/plate-calculator/">plate calculator</a>.</p></div>
+        <div class="toy slot">
+          <div class="reels" id="reels"><div><img src="assets/illustrations/deadlift/1.svg" alt="" width="300" height="300" loading="lazy" /></div><div><img src="assets/illustrations/deadlift/2.svg" alt="" width="300" height="300" loading="lazy" /></div><div><img src="assets/illustrations/deadlift/3.svg" alt="" width="300" height="300" loading="lazy" /></div></div>
+          <button type="button" class="lever" id="lever" aria-label="Pull the lever for a random exercise"><i></i></button>
+          <p class="say2" role="status"><a id="slot-link" href="/exercises/conventional-deadlift/">How to do the deadlift</a></p>
         </div>
-        <p class="muted" style="margin-top:22px" data-reveal>Using Strong? See <a href="/strong-alternative/">how Uplift compares</a> and <a href="/strong/">bring your history over</a>.</p>
+        <div class="reads">
+          <div><h3><a href="/exercises/">Exercise guides</a></h3><p>How to do 113 exercises and yoga poses: the setup, the steps, the muscles worked and the mistakes to avoid.</p></div>
+          <div><h3><a href="/workouts/">Workout plans</a></h3><p><a href="/workouts/push-pull-legs/">Push pull legs</a>, an <a href="/workouts/upper-lower-split/">upper / lower split</a>, a <a href="/workouts/full-body-3-day-plan/">3-day full body plan</a>, and single workouts for every muscle group.</p></div>
+          <div><h3>Calculators</h3><p>Estimate your max with the <a href="/tools/one-rep-max-calculator/">1RM calculator</a>, or see what goes on the bar with the <a href="/tools/plate-calculator/">plate calculator</a>.</p></div>
+        </div>
+        <p class="muted">Using Strong? See <a href="/strong-alternative/">how Uplift compares</a> and <a href="/strong/">bring your history over</a>.</p>
       </div>
     </section>
 
-    <section class="alt" id="faq">
-      <div class="wrap">
-        <div class="head" data-reveal><h2>Questions</h2></div>
-        <div data-reveal>
+    <section class="room soft" id="faq">
+      <div class="wrap duo top">
+        <h2>Questions</h2>
+        <div>
           <details><summary>Where is my data stored?</summary><p>On your phone, in the app's own storage. Nothing is uploaded unless you turn on Online backup, so by default no one else can see it, including us.</p></details>
-          <details><summary>What happens if I change phones?</summary><p>If you’ve turned on Online backup, open Uplift on the new phone and sign in with the same email to restore. Or save a backup file in Settings (you can lock it with a passphrase), keep it in Files, iCloud Drive or Google Drive, and restore it on the new phone.</p></details>
-          <details><summary>What does Online backup upload?</summary><p>Online backup is off unless you turn it on in Settings. Once you sign in with your email and a 6-digit code, Uplift backs up once a day when you open it: your profiles, workouts, exercises, templates, weigh-ins, challenges and settings. Photos are never uploaded.</p><p>The backup is kept on our server, tied to your email, and only you can reach it, by signing in from the app. It isn’t locked with a passphrase the way a backup file can be: your sign-in protects it. To remove it, open Settings → Online backup → Delete, which deletes the backup and its history.</p></details>
+          <details><summary>What happens if I change phones?</summary><p>If you’ve turned on Online backup, open Uplift on the new phone and sign in with the same email to restore everything except photos. Or save a backup file in Settings (you can lock it with a passphrase), keep it in Files, iCloud Drive or Google Drive, and restore it on the new phone.</p></details>
+          <details><summary>What does Online backup upload?</summary><p>Online backup is off unless you turn it on in Settings. Once you sign in with your email and a 6-digit code, Uplift backs up once a day when you open it: your profiles, workouts, exercises, templates, weigh-ins, challenges and settings. Photos are never uploaded.</p><p>The backup is kept on our server, tied to your email. In the app, only you can get to it, by signing in with that email. It isn’t locked with a passphrase the way a backup file can be: your sign-in protects it. To remove it, open Settings → Online backup → Delete online backup, which deletes the backup and its history from our server. What’s on your phone isn’t touched.</p></details>
           <details><summary>Can I share my workouts?</summary><p>Yes. After a workout, or from any workout in History, tap Share workout. Uplift makes a picture of it on your phone, with any personal bests, ready for Instagram, WhatsApp or anywhere else. Nothing is uploaded: the picture goes straight to your share sheet, and only where you send it.</p></details>
-          <details><summary>Does Uplift send notifications?</summary><p>No, and that’s on purpose: sending them would need a server that knows who you are. Instead, Uplift adds your training days (and weigh-ins, if you like) to your own calendar, so your phone reminds you and nothing leaves it.</p></details>
+          <details><summary>Does Uplift send notifications?</summary><p>No, and that’s on purpose: sending them would need a server that knows who you are. Instead, Uplift adds your training days (and weigh-ins, if you like) to your own calendar, so your phone does the reminding and our server isn’t involved.</p></details>
           <details><summary>Does it work offline?</summary><p>Yes. Once it's on your Home Screen, Uplift opens and works without a connection, at the gym or anywhere else.</p></details>
           <details><summary>iPhone or Android?</summary><p>Both. On iPhone use Safari, on Android use Chrome, then add it to your Home Screen.</p></details>
           <details><summary>Can I bring my workouts from another app?</summary><p>Yes. If you use Strong, the popular workout-tracking app, export your data from Strong’s settings (it gives you a CSV file), then in Uplift open Me → Settings → Move from another app → Import a Strong CSV export. Your workouts, sets, warm-ups and cardio all come across. <a href="strong/">Step-by-step guide</a>.</p><p>Using a different app or a spreadsheet? <a href="mailto:hello@getuplift.pro?subject=Moving%20my%20workouts%20to%20Uplift">Email us</a> and we’ll help you move your history over.</p></details>
@@ -478,19 +376,24 @@
       </div>
     </section>
 
-    <section class="final">
-      <div class="wrap" data-reveal>
+    <section class="final" id="final">
+      <div class="wrap">
         <h2>Start logging today</h2>
         <p>No account needed, nothing to install from a store.</p>
-        <a class="btn btn-primary" href="https://app.getuplift.pro/">Open Uplift <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn" href="https://app.getuplift.pro/">Open Uplift <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <div class="toy session" id="session">
+          <div class="sum"><h3>Your visit, as a workout</h3><dl><div><dt>Time</dt><dd id="s-time">0:00</dd></div><div><dt>Lifted</dt><dd id="s-kg">0 kg</dd></div><div><dt>Toys</dt><dd id="s-toys">0 of 13</dd></div></dl><p id="s-note">Play with something up there and it counts.</p><button type="button" class="play" id="s-share">Share the picture</button><small>Drawn on your device, like the app does it. Nothing is uploaded.</small></div>
+        </div>
       </div>
+      <canvas class="pit js-only" id="pit" role="img" aria-label="The plates you have earned, in a pile you can throw around"></canvas>
+      <button type="button" class="hoistme js-only" id="hoistme">Carry me back up</button>
     </section>
   </main>
 
   <footer>
     <div class="wrap">
       <span>© <span id="y">2026</span> Uplift</span>
-      <nav>
+      <nav aria-label="Footer">
         <a href="https://app.getuplift.pro/">Open the app</a>
         <a href="#privacy">Privacy</a>
         <a href="https://www.instagram.com/getuplift.pro/" rel="me noopener">Instagram</a>
@@ -502,86 +405,8 @@
         <a href="strong/">Moving from Strong</a>
         <a href="mailto:hello@getuplift.pro?subject=Uplift">Contact</a>
       </nav>
+      <small>Exercise drawings: <a href="https://github.com/bryllim/workout-guide">Workout Guide</a> / Everkinetic, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</small>
     </div>
   </footer>
-
-  <script>
-    // No trackers here: this script only animates the page.
-    document.getElementById('y').textContent = new Date().getFullYear();
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    // iPhone status-bar icons (signal, Wi-Fi, battery), one copy for every frame.
-    const icons = '<svg viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 16 12" fill="currentColor"><path d="M8 11.5 5.6 9.1a3.4 3.4 0 0 1 4.8 0zM3.5 7l1.4 1.4a4.4 4.4 0 0 1 6.2 0L12.5 7a6.4 6.4 0 0 0-9 0zM1.2 4.7l1.4 1.4a7.6 7.6 0 0 1 10.8 0l1.4-1.4a9.6 9.6 0 0 0-13.6 0z"/></svg><svg viewBox="0 0 27 12"><rect x=".5" y=".5" width="23" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="18" height="8" rx="2" fill="currentColor"/><rect x="24.8" y="4" width="1.7" height="4" rx=".8" fill="currentColor" opacity=".4"/></svg>';
-    document.querySelectorAll('.si').forEach((s) => { s.innerHTML = icons; });
-
-    // Reveal on scroll.
-    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.15, rootMargin: '0px 0px -8% 0px' });
-    document.querySelectorAll('[data-reveal]').forEach((el) => (still ? el.classList.add('in') : io.observe(el)));
-
-    // Header hairline, and the hero phone tilting back as you scroll past it.
-    const header = document.querySelector('header'), hero = document.getElementById('hero-phone');
-    let ticking = false;
-    const onScroll = () => {
-      ticking = false;
-      const y = scrollY;
-      header.classList.toggle('scrolled', y > 8);
-      if (!still && y < innerHeight * 1.2) hero.style.transform = `translateY(${y * 0.12}px) rotateX(${Math.min(y * 0.02, 12)}deg) rotateZ(${-Math.min(y * 0.006, 3)}deg) scale(${1 - Math.min(y * 0.00012, 0.06)})`;
-    };
-    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
-
-    // Demo clip: plays only while on screen (and loads nothing until then); with reduced motion it waits for a tap.
-    // Light or dark to match the page, like the screenshots; switching theme swaps it in place.
-    const demo = document.getElementById('demo-video');
-    const darkMode = matchMedia('(prefers-color-scheme: dark)');
-    const pickClip = () => {
-      const sfx = darkMode.matches ? '' : '-light', src = `assets/demo/demo${sfx}.mp4`;
-      if (demo.getAttribute('src') === src) return;
-      const playing = !demo.paused;
-      demo.poster = `assets/demo/poster${sfx}.jpg`; demo.src = src;
-      if (playing) demo.play().catch(() => {});
-    };
-    pickClip();
-    darkMode.addEventListener('change', pickClip);
-    if (still) demo.controls = true;
-    else new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? demo.play().catch(() => { demo.controls = true; }) : demo.pause())), { threshold: 0.4 }).observe(demo);
-
-    // Carousel: the slide nearest the centre is full size, the others ease back; dots follow and jump.
-    const track = document.getElementById('track'), slides = [...track.children], dots = document.getElementById('dots');
-    slides.forEach((s, i) => {
-      const b = document.createElement('button');
-      b.setAttribute('role', 'tab'); b.setAttribute('aria-label', `Screenshot ${i + 1}: ${s.querySelector('b').textContent}`);
-      b.addEventListener('click', () => go(i));
-      dots.appendChild(b);
-    });
-    function go(i) { const s = slides[i]; track.scrollTo({ left: s.offsetLeft + s.offsetWidth / 2 - track.clientWidth / 2, behavior: still ? 'auto' : 'smooth' }); }
-    // Arrow keys move between the dots (one tab stop for the whole row), Home / End jump to the ends.
-    dots.addEventListener('keydown', (e) => {
-      const cur = [...dots.children].findIndex((d) => d.getAttribute('aria-selected') === 'true');
-      const to = { ArrowRight: cur + 1, ArrowLeft: cur - 1, Home: 0, End: slides.length - 1 }[e.key];
-      if (to === undefined) return;
-      e.preventDefault();
-      const n = Math.max(0, Math.min(slides.length - 1, to));
-      go(n); dots.children[n].focus();
-    });
-    let tt = false;
-    const onTrack = () => {
-      tt = false;
-      const mid = track.scrollLeft + track.clientWidth / 2;
-      let best = 0, bestD = Infinity;
-      slides.forEach((s, i) => {
-        const c = s.offsetLeft + s.offsetWidth / 2, d = Math.abs(c - mid), k = Math.min(1, d / s.offsetWidth);
-        if (d < bestD) { bestD = d; best = i; }
-        if (!still && track.classList.contains('live')) { s.style.transform = `scale(${1 - k * 0.1}) translateY(${k * 14}px)`; s.style.opacity = String(1 - k * 0.45); }
-      });
-      [...dots.children].forEach((d, i) => { d.setAttribute('aria-selected', String(i === best)); d.tabIndex = i === best ? 0 : -1; });
-    };
-    track.addEventListener('scroll', () => { if (!tt) { tt = true; requestAnimationFrame(onTrack); } }, { passive: true });
-    // Arrive, then hand over to the swipe effect.
-    const tio = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return;
-      track.classList.add('in'); tio.disconnect(); setTimeout(() => { track.classList.add('live'); onTrack(); }, 1300); }), { threshold: 0.2 });
-    still ? track.classList.add('in', 'live') : tio.observe(track);
-    addEventListener('resize', onTrack);
-    onTrack();
-  </script>
 </body>
 </html>
