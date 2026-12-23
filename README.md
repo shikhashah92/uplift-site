@@ -1,7 +1,19 @@
 # getuplift.pro
 
-The Uplift landing page: one static HTML file (inline CSS, self-hosted Archivo font, no JavaScript beyond the footer
-year, no analytics or cookies). The app itself lives at https://app.getuplift.pro (repo: shikhashah92/Iron-Log).
+The Uplift home page: plain HTML, CSS and JavaScript, with no framework, build step, third-party request, analytics or
+cookie. The app itself lives at https://app.getuplift.pro (repo: shikhashah92/Iron-Log).
+
+- `index.html`: all the content. It reads fine with JavaScript off; the toys are hidden then.
+- `assets/home.css`: the home page's styles (the guide pages use `assets/site.css`).
+- `assets/home.js`: the toys, one block each, no libraries. Nothing is stored and nothing is sent. Finishing a toy calls
+  `finish(name)`, which hangs a plate on the bar in the header; `TOYS` at the top lists them with their weights.
+- `assets/body.svg`: the muscle map (paths from react-native-body-highlighter, MIT), fetched when it comes near the screen.
+
+The toys copy real app behaviour, so when the app changes, check them: plate colours and sizes (`plates.tsx`), muscles per
+exercise (`exercises.ts`), the 10% weight trend (`body.ts`), milestones and challenge links (`fun.ts`), and what Online
+backup uploads (`online-backup.tsx`). The curl toy is the one exception: it is a joke, and says so.
+
+After editing the page, run `node scripts/check-home.mjs`: it fails on a dead local link, a third-party asset or an em dash.
 
 Hosting: GitHub Pages, deploy from branch `main`, root folder. `CNAME` sets the domain `getuplift.pro`; DNS at Porkbun
 (A/AAAA for the apex to GitHub Pages, CNAME `www` and `app` to shikhashah92.github.io).
