@@ -65,6 +65,7 @@
   // ---- opening: tap "lift" up to "up" ----
   {
     const hero = $('hero'), btn = $('lifter'), LOADS = [[10], [20], [25, 15], [25, 25, 10]], TOP = 140, DROP = 92;
+    btn.disabled = false; // a plain picture until the script is here
     let h = 0, v = 0, rep = 0, up = false, moving = false, hands = false;
     const load = () => LOADS[Math.min(rep, LOADS.length - 1)], total = () => 20 + 2 * load().reduce((a, b) => a + b, 0);
     const plates = () => { $('hoist-plates').innerHTML = load().map((p, i) => [46 - i * 11, 345 + i * 11].map((x) => `<rect x="${x}" y="${3 - PLATE[p][1] * 0.19}" width="9" height="${PLATE[p][1] * 0.38}" rx="2.5" fill="${PLATE[p][0]}" stroke="rgba(0,0,0,.35)"/>`).join('')).join(''); };
@@ -172,8 +173,9 @@
         const sum = rows.reduce((t, r) => t + (r.classList.contains('on') ? Number(r.querySelector('.kg').textContent) * 10 : 0), 0);
         $('log-vol').textContent = `${sum} kg lifted`;
         next();
+        lift(Number(rows[i].querySelector('.kg').textContent) * (on ? 10 : -10));
         if (!on) return;
-        buzz(20); clankFor(10); lift(Number(rows[i].querySelector('.kg').textContent) * 10);
+        buzz(20); clankFor(10);
         if (rows.some((r) => !r.classList.contains('on'))) { rest(); $('log-say').textContent = 'Rest started. The next set is ready when you are.'; return; }
         resting++; $('log-rest').classList.remove('run'); $('log-clock').textContent = '1:30'; $('log-fill').style.transform = ''; finish('log');
         const best = rows.some((r) => r.querySelector('.kg').textContent === '30');
@@ -306,9 +308,10 @@
     $('body').onpointermove = $('body').onpointerdown = warm;
     $('body').onpointerleave = $('body').onpointercancel = () => { hot = null; $('body').querySelectorAll('.hot').forEach((x) => x.classList.remove('hot')); };
     const point = (m) => {
-      const i = Math.max(MOVES.findIndex((x) => x[2].split(' ').includes(m)), MOVES.findIndex((x) => x[4] === GROUP[m]));
+      // The move that works it most: as a main muscle, then as a helper in its own group, then as any helper. Shins have none, so they get the group's.
+      const is = [(x) => x[2].split(' ').includes(m), (x) => x[3].split(' ').includes(m) && x[4] === GROUP[m], (x) => x[3].split(' ').includes(m), (x) => x[4] === GROUP[m]], i = MOVES.findIndex(is.find((f) => MOVES.some(f)));
       buttons.forEach((b, j) => b.classList.toggle('hintme', j === i));
-      $('body-say').textContent = `${GROUP[m]}: try the ${MOVES[i][1].toLowerCase()}.`;
+      $('body-say').textContent = `${MOVES[i][4] === GROUP[m] || MOVES[i][2].includes(m) ? GROUP[m] : m[0].toUpperCase() + m.slice(1)}: try the ${MOVES[i][1].toLowerCase()}.`;
     };
   }
 
@@ -512,10 +515,10 @@
       s.append($('saw-ele').firstElementChild.cloneNode(true)); s.lastChild.removeAttribute('transform'); document.body.append(s);
       const x = innerWidth / 2 - 85, H = innerHeight;
       s.animate([0, 0.25, 0.5, 0.75, 1].map((p, i) => ({ transform: `translate(${x + (i % 2 ? 50 : -50)}px,${-230 + p * (H + 260)}px) rotate(${i % 2 ? 9 : -9}deg)`, easing: 'ease-in-out' })), { duration: 5600 })
-        .onfinish = () => { s.remove(); $('saw-ele').style.visibility = ''; };
+        .onfinish = () => { s.remove(); $('saw-ele').style.visibility = ''; $('saw-ele').classList.remove('fly'); };
     }
     $('saw-go').onclick = async () => {
-      if (over) { if ($('saw-ele').style.visibility) return; over = false; n = 0; $('saw-pile').innerHTML = ''; tilt(14); $('saw-t').textContent = 0; $('saw-go').textContent = 'Do a set: 10 × 50 kg'; $('saw-say').textContent = 'The elephant is winning.'; return; }
+      if (over) { if ($('saw-ele').classList.contains('fly')) return; over = false; n = 0; $('saw-pile').innerHTML = ''; tilt(14); $('saw-t').textContent = 0; $('saw-go').textContent = 'Do a set: 10 × 50 kg'; $('saw-say').textContent = 'The elephant is winning.'; return; }
       if (n >= 10) return;
       n++; lift(500); clankFor(20); buzz(25);
       const r = document.createElementNS(NS, 'rect');

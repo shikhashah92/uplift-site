@@ -234,3 +234,5 @@ footer { padding: 34px 0 calc(34px + env(safe-area-inset-bottom)); font-size: 15
   .tiles { grid-template-columns: 5fr 6fr; gap: 20px; } .t-cal { order: 3; } .t-dare { order: 4; } #pl-bar { max-height: 330px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } }
+/* On a phone the server, both phones and the switch have to fit on one screen, or you can't see what the switch moves. */
+@media (max-width: 599px) { .backup .handset { padding-left: 6px; padding-right: 6px; } .backup .slots { gap: 5px 4px; } .backup .slots i, .flying { font-size: 12px; padding: 7px 6px; letter-spacing: -.02em; } }
