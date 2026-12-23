@@ -120,8 +120,9 @@ header .btn { min-height: 44px; padding: 0 18px; font-size: 16px; }
 
 /* Muscles */
 .bodytoy { text-align: center; } .body { max-width: 430px; margin: 0 auto; } .body svg { width: 100%; height: auto; }
-.body path { fill: var(--line); } .body .mu { fill: color-mix(in srgb, var(--mint) var(--l, 0%), color-mix(in srgb, var(--muted) 45%, var(--soft))); transition: fill .5s; cursor: pointer; }
+.body { touch-action: pan-y; } .body path { fill: var(--line); } .body .mu { fill: color-mix(in srgb, var(--mint) var(--l, 0%), color-mix(in srgb, var(--muted) 45%, var(--soft))); transition: fill .5s; cursor: pointer; }
 @media (prefers-color-scheme: light) { .body .mu { fill: color-mix(in srgb, #0FB87C var(--l, 0%), #CDD0D2); } }
+.body .mu.hot { fill: #F0A020; transition: fill .06s; } .body .mu { transition: fill .9s; }
 .moves { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 16px; }
 .moves button { padding: 6px 2px 9px; border-radius: 14px; background: var(--card); font-weight: 700; font-size: 14px; line-height: 1.15; } .moves img { width: 100%; max-width: 84px; aspect-ratio: 1; margin: 0 auto; object-fit: contain; }
 .moves button.hintme { box-shadow: 0 0 0 3px var(--mint); } .moves button:active { transform: scale(.95); }
@@ -156,6 +157,9 @@ header .btn { min-height: 44px; padding: 0 18px; font-size: 16px; }
 .phone { padding: 7px; border-radius: 34px; background: #0c0e10; box-shadow: 0 0 0 1px #59616a; } .phone img { width: 100%; height: auto; border-radius: 27px; }
 .strip figcaption { padding: 14px 4px 0; } .strip b { display: block; font-size: 19px; line-height: 1.2; } .strip span { font-size: 15px; color: var(--muted); }
 
+/* The year: a heap of days that a finger sweeps back into a calendar. Sideways drags play, up and down still scrolls. */
+.yeartoy { margin: 0 0 40px; } .yeartoy h3 { font-size: clamp(24px, 5vw, 38px); font-weight: 900; letter-spacing: -.035em; line-height: 1.05; }
+#year-say { min-height: 3.2em; } .year { display: block; width: 100%; height: 330px; margin-top: 16px; padding: 0; touch-action: pan-y; cursor: grab; border-radius: 16px; user-select: none; -webkit-user-select: none; } .year canvas { display: block; width: 100%; height: 100%; }
 /* Keep going: four tiles in plate colours */
 .tiles { display: grid; gap: 16px; }
 .tile { min-width: 0; padding: 26px 20px; border-radius: 28px; overflow: hidden; } .tile > p { margin-top: 10px; } .tile .toy { margin-top: 20px; } .tile h3 { font-size: clamp(28px, 7.4vw, 38px); font-weight: 900; letter-spacing: -.04em; line-height: 1; } .tile .fine, .tile a { color: inherit; } .tile .fine { margin-top: 10px; }
@@ -217,7 +221,7 @@ footer { padding: 34px 0 calc(34px + env(safe-area-inset-bottom)); font-size: 15
 @media (max-width: 359px) { .log { padding: 16px 10px; } .set, .hd { grid-template-columns: 20px 1fr 50px 50px 48px; gap: 6px; } }
 @media (max-width: 959px) { .duo { gap: 0; } .duo .copy { display: contents; } .duo .toy, .duo .demo { order: 2; margin-top: 30px; } .duo .copy .list { order: 3; margin-top: 30px; } .duo.top { gap: 30px; } }
 @media (min-width: 700px) {
-  .pit { height: 280px; } .tiles { grid-template-columns: 1fr 1fr; } .tile { padding: 34px; } .cols { grid-template-columns: repeat(2, auto); }
+  .year { height: 300px; } .pit { height: 280px; } .tiles { grid-template-columns: 1fr 1fr; } .tile { padding: 34px; } .cols { grid-template-columns: repeat(2, auto); }
   .facts { grid-template-columns: 1fr 1fr; } .facts .big { grid-column: 1 / -1; padding: 32px; } .steps, .reads { grid-template-columns: repeat(3, 1fr); } .steps li { padding: 88px 0 0; }
   .moves { gap: 12px; }
 }

@@ -50,7 +50,7 @@
   }
 
   // ---- the visit, as a workout ----
-  const TOYS = { lift: 5, log: 20, plates: 25, muscles: 20, yoga: 15, iron: 15, curl: 2.5, ring: 10, elephant: 25, month: 10, dare: 10, backup: 25, lever: 1.25 };
+  const TOYS = { lift: 5, log: 20, plates: 25, muscles: 20, yoga: 15, iron: 15, curl: 2.5, year: 5, ring: 10, elephant: 25, month: 10, dare: 10, backup: 25, lever: 1.25 };
   const done = new Set(), t0 = Date.now();
   let lifted = 0, addToPit = () => {};
   const lift = (kg) => { lifted += kg; };
@@ -186,11 +186,11 @@
   // ---- plates ----
   {
     const side = [], GOALS = [100, 142.5, 60, 187.5];
-    let goal = 0, crashing = false;
+    let goal = 0, crashing = false, whip = 0, whipV = 0, whipping = false;
     const total = () => 20 + 2 * side.reduce((a, b) => a + b, 0);
     function draw(fresh = false) {
       side.sort((a, b) => b - a);
-      const t = total(), b = Math.min(34, (t - 20) * 0.11), y = (x) => { const u = (x - 6) / 388; return (1 - u) ** 2 * (76 + b) + 2 * u * (1 - u) * (76 - b) + u * u * (76 + b); };
+      const t = total(), b = Math.min(34, (t - 20) * 0.11) + whip, y = (x) => { const u = (x - 6) / 388; return (1 - u) ** 2 * (76 + b) + 2 * u * (1 - u) * (76 - b) + u * u * (76 + b); };
       let s = `<path d="M6 ${y(6)}Q200 ${76 - b} 394 ${y(394)}" fill="none" stroke="#9AA0A6" stroke-width="7" stroke-linecap="round"/>`;
       for (const m of [0, 1]) {
         const at = (x) => (m ? 400 - x : x);
@@ -200,6 +200,18 @@
       $('pl-bar').innerHTML = s;
       $('pl-bar').setAttribute('aria-label', side.length ? `Each side: ${side.join(', ')} kg` : 'An empty 20 kg bar');
       $('pl-total').textContent = fmt(t); $('pl-total').style.fontWeight = Math.round(clamp(200 + (t - 20) * 3.2, 200, 900));
+    }
+    /** A loaded bar keeps flexing after the plate lands: a spring that swings further and slower the heavier it is. */
+    function shake(p) {
+      if (still) return;
+      setTimeout(() => {
+        whipV += 60 + p * 9; if (whipping) return; whipping = true;
+        loop((dt) => {
+          whipV += (-whip * 620 / (1 + total() / 160) - whipV * 5) * dt; whip += whipV * dt;
+          if (Math.abs(whip) + Math.abs(whipV) / 20 < 0.15) { whip = 0; whipping = false; }
+          draw(); return whipping;
+        });
+      }, 260);
     }
     /** Everything on screen falls to the floor, then gets put back. */
     function collapse() {
@@ -217,7 +229,7 @@
     }
     function add(p) {
       if (crashing) return;
-      side.push(p); draw(p); clankFor(p); buzz(25);
+      side.push(p); draw(p); shake(p); clankFor(p); buzz(25);
       const t = total();
       if (t >= 300) return collapse();
       if (t === GOALS[goal]) { lift(t); finish('plates'); burst($('pl-total')); goal = (goal + 1) % GOALS.length; $('pl-say').textContent = `${fmt(t)} kg: ${side.join(' + ')} on each side. Now make ${fmt(GOALS[goal])}.`; return; }
@@ -284,8 +296,16 @@
       } catch { /* the plain picture stays */ }
     }, { rootMargin: '600px' });
     near.observe($('body'));
-    $('body').onclick = (e) => { // a pale muscle points at an exercise for it
-      const m = e.target.dataset?.m; if (!m) return;
+    // Run a finger over the body: muscles warm up under it, cool down behind it, and each points at an exercise.
+    let hot = null;
+    const warm = (e) => {
+      const m = document.elementFromPoint(e.clientX, e.clientY)?.dataset?.m; if (m === hot) return;
+      $('body').querySelectorAll('.hot').forEach((x) => x.classList.remove('hot')); hot = m; if (!m) return;
+      $('body').querySelectorAll(`[data-m="${m}"]`).forEach((x) => x.classList.add('hot')); buzz(8); point(m);
+    };
+    $('body').onpointermove = $('body').onpointerdown = warm;
+    $('body').onpointerleave = $('body').onpointercancel = () => { hot = null; $('body').querySelectorAll('.hot').forEach((x) => x.classList.remove('hot')); };
+    const point = (m) => {
       const i = Math.max(MOVES.findIndex((x) => x[2].split(' ').includes(m)), MOVES.findIndex((x) => x[4] === GROUP[m]));
       buttons.forEach((b, j) => b.classList.toggle('hintme', j === i));
       $('body-say').textContent = `${GROUP[m]}: try the ${MOVES[i][1].toLowerCase()}.`;
@@ -398,6 +418,68 @@
       // Stop listening once the arm is off screen.
       new IntersectionObserver(([e]) => { if (!e.isIntersecting && live) { removeEventListener('devicemotion', motion); live = false; g = null; $('curl-go').hidden = false; } }).observe($('gym'));
     }
+  }
+
+  // ---- the year: 371 days in a heap, swept back into a calendar (an example year, with a break in it) ----
+  {
+    const cv = $('year-cv'), cx = cv.getContext('2d'), N = 53 * 7, D = [];
+    let W = 0, H = 0, cell = 0, ptr = null, seen = false, live = false, idle = 0, home = 0, colour = [];
+    const rnd = (i) => { const x = Math.sin(i * 127.1) * 43758.5453; return x - Math.floor(x); }; // the same year on every visit
+    for (let i = 0; i < N; i++) { const w = Math.floor(i / 7), d = i % 7; D.push({ w, d, on: !(w > 29 && w < 33) && rnd(i) < [0.86, 0.12, 0.8, 0.2, 0.74, 0.4, 0.05][d], back: false, vx: 0, vy: 0 }); }
+    const days = D.filter((p) => p.on).length;
+    function size() {
+      const r = Math.min(2, devicePixelRatio || 1), css = getComputedStyle(cv), first = !W;
+      W = cv.clientWidth; H = cv.clientHeight; cv.width = W * r; cv.height = H * r; cx.setTransform(r, 0, 0, r, 0, 0);
+      colour = [css.getPropertyValue('--mint'), css.getPropertyValue('--line'), css.getPropertyValue('--muted')];
+      const bands = W < 700 ? 2 : 1, per = Math.ceil(53 / bands); cell = W / per; const top = (H - (bands * 7.8 - 0.8) * cell) / 2; // a phone shows the year as two halves
+      D.forEach((p, i) => {
+        p.hx = (p.w % per + 0.5) * cell; p.hy = top + (Math.floor(p.w / per) * 7.8 + p.d + 0.5) * cell;
+        if (!p.back) { const u = rnd(i + 900); p.x = W * (0.03 + 0.94 * u); p.y = H - cell * (0.5 + rnd(i + 400) * (1 + 6 * Math.sin(u * Math.PI))); p.a = rnd(i + 70) * 6; } else if (first || still) { p.x = p.hx; p.y = p.hy; }
+      });
+      wake();
+    }
+    function draw() {
+      cx.clearRect(0, 0, W, H); const s = cell * 0.8;
+      for (const p of D) {
+        cx.save(); cx.translate(p.x, p.y); cx.rotate(p.a); cx.fillStyle = p.on ? colour[0] : colour[1]; cx.globalAlpha = p.back || p.on ? 1 : 0.8;
+        cx.beginPath(); cx.roundRect ? cx.roundRect(-s / 2, -s / 2, s, s, s * 0.28) : cx.rect(-s / 2, -s / 2, s, s); cx.fill(); cx.restore();
+      }
+    }
+    function step(dt) {
+      let moving = false;
+      for (const p of D) {
+        if (!p.back) continue;
+        let ax = (p.hx - p.x) * 90, ay = (p.hy - p.y) * 90;
+        if (ptr) { const dx = p.x - ptr[0], dy = p.y - ptr[1], d = Math.hypot(dx, dy) || 1, R = 62; if (d < R) { const f = (1 - d / R) * 5200; ax += (dx / d) * f; ay += (dy / d) * f; } }
+        p.vx = (p.vx + ax * dt) * Math.exp(-9 * dt); p.vy = (p.vy + ay * dt) * Math.exp(-9 * dt); p.x += p.vx * dt; p.y += p.vy * dt; p.a *= Math.exp(-6 * dt);
+        if (Math.abs(p.vx) + Math.abs(p.vy) > 3) moving = true;
+      }
+      return moving;
+    }
+    function wake() {
+      idle = 0; if (still) { D.forEach((p) => { if (p.back) { p.x = p.hx; p.y = p.hy; p.a = 0; } }); draw(); return; }
+      draw(); if (live || !seen) return; live = true;
+      loop((dt) => { idle = step(dt) || ptr ? 0 : idle + dt; draw(); if (!seen || idle > 0.5) { live = false; return false; } });
+    }
+    /** Every day in the finger's column of the heap goes home. */
+    function sweep(x) {
+      let n = 0;
+      for (const p of D) if (!p.back && Math.abs(p.x - x) < Math.max(20, W * 0.035)) { p.back = true; p.vx = (rnd(p.w + p.d * 60) - 0.5) * 500; p.vy = -300 - rnd(p.d + p.w * 9) * 500; home += p.on; n++; }
+      if (n) { buzz(6); clank(1.5 + x / W, 0.02); const all = D.every((p) => p.back);
+        $('year-say').textContent = all ? `${days} training days, and the gap in the middle didn’t undo any of them. An example year.` : `${home} training days back where they belong.`;
+        if (all) { finish('year'); burst($('year')); } }
+      wake();
+    }
+    const at = (e) => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+    let last = null;
+    $('year').onpointerdown = $('year').onpointermove = (e) => { // fill in the path, so a fast swipe leaves nobody behind
+      const [x, y] = at(e), from = last ?? x; ptr = [x, y]; last = x;
+      const n = Math.ceil(Math.abs(x - from) / 16) || 1; for (let i = 1; i <= n; i++) sweep(from + (x - from) * i / n);
+    };
+    $('year').onpointerleave = $('year').onpointercancel = $('year').onpointerup = () => { ptr = null; last = null; wake(); };
+    $('year').onclick = async (e) => { if (e.detail) return; for (let i = 0; i <= 40; i++) { sweep(W * i / 40); await wait(24); } }; // from the keyboard: one press sweeps it all
+    addEventListener('resize', () => { if (cv.clientWidth !== W) size(); }); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', size);
+    size(); new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) wake(); }).observe(cv);
   }
 
   // ---- weekly ring ----
