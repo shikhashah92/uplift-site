@@ -1,7 +1,7 @@
 /* The home page only (guide pages use site.css). Mint and graphite, plus the plate colours from the app's plate calculator. */
 @font-face { font-family: "Archivo"; font-weight: 100 900; font-display: swap; src: url(Archivo-latin.woff2) format("woff2"); }
 :root {
-  --mint: #16E29A; --mint-text: #087F56; --mint-50: #E8FCF4; --ink: #1D2125; --muted: #5F666C; --line: #DEDEDA; --soft: #F1F1EE; --bg: #FFFFFF; --card: #FFFFFF;
+  --mint: #16E29A; --mint-text: #067A51; --mint-50: #E8FCF4; --ink: #1D2125; --muted: #5F666C; --line: #DEDEDA; --soft: #F1F1EE; --bg: #FFFFFF; --card: #FFFFFF;
   --graphite: #1D2125; --red: #D93A3A; --blue: #2F6FDB; --yellow: #E8C12E; --green: #2FA35B;
   --ease: cubic-bezier(.2, .8, .2, 1); --slam: cubic-bezier(.5, 0, .9, .4);
   color-scheme: light dark;

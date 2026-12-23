@@ -238,7 +238,7 @@
     for (const p of [25, 20, 15, 10, 5, 2.5, 1.25]) {
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'disc'; b.textContent = p; b.setAttribute('aria-label', `Add a ${p} kg plate to each side`);
-      b.style.cssText = `--d:${Math.round(38 + PLATE[p][1] * 0.24)}px;background:${PLATE[p][0]};color:${[15, 5, 1.25].includes(p) ? '#1D2125' : '#fff'}`;
+      b.style.cssText = `--d:${Math.round(38 + PLATE[p][1] * 0.24)}px;background:${PLATE[p][0]};color:${[15, 10, 5, 1.25].includes(p) ? '#1D2125' : '#fff'}`;
       let g = null, from, dragged = false;
       b.onpointerdown = (e) => { from = [e.clientX, e.clientY]; dragged = false; b.setPointerCapture(e.pointerId); };
       b.onpointermove = (e) => {
@@ -664,7 +664,7 @@
         cx.save(); cx.translate(p.x, p.y); cx.rotate(p.a); cx.fillStyle = PLATE[p.kg][0]; cx.strokeStyle = '#1D2125'; cx.lineWidth = 2.5;
         cx.beginPath(); cx.arc(0, 0, p.r, 0, 7); cx.fill(); cx.stroke(); cx.lineWidth = 1.5; cx.beginPath(); cx.arc(0, 0, p.r * 0.72, 0, 7); cx.stroke();
         cx.fillStyle = '#1D2125'; cx.beginPath(); cx.arc(0, 0, 4, 0, 7); cx.fill();
-        cx.fillStyle = [15, 5, 1.25].includes(p.kg) ? '#1D2125' : '#fff'; cx.font = `800 ${p.r * 0.42}px Archivo, sans-serif`; cx.textAlign = 'center'; cx.fillText(p.kg, 0, -p.r * 0.28); cx.restore();
+        cx.fillStyle = [15, 10, 5, 1.25].includes(p.kg) ? '#1D2125' : '#fff'; cx.font = `800 ${p.r * 0.42}px Archivo, sans-serif`; cx.textAlign = 'center'; cx.fillText(p.kg, 0, -p.r * 0.28); cx.restore();
       }
       if (!P.length) { cx.fillStyle = '#1D2125'; cx.font = '700 17px Archivo, sans-serif'; cx.textAlign = 'center'; cx.fillText('Your plates land here. None yet.', W / 2, H - 30); }
     }
